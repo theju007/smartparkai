@@ -1,127 +1,376 @@
-# SmartPark AI — Offline Payment Module
+::: {align="center"}
+`<img src="https://capsule-render.vercel.app/api?type=venom&height=220&color=0:0f172a,50:123b5d,100:06b6d4&text=SmartPark%20AI&fontColor=ffffff&fontSize=68&fontAlignY=42&desc=Intelligent%20IoT%20Parking%20%7C%20QR%20%7C%20RFID%20%7C%20Offline%20Payments&descAlignY=63&descSize=17" width="100%" alt="SmartPark AI banner"/>`{=html}
 
-SmartPark AI is an IoT-based smart vehicle parking management system. This
-project adds a complete **Offline Payment Module**: a prepaid-wallet payment
-system that lets a user pay their parking fee even there is no internet
-connection. This is a **college prototype** — no real-money banking is
-involved; the wallet is simulated.
+`<a href="https://git.io/typing-svg">`{=html}
+`<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=19&pause=1000&color=22D3EE&center=true&vCenter=true&width=760&lines=Smarter+Parking.+Smoother+Journeys.;IoT-powered+vehicle+parking+management.;QR+%2B+RFID+gate+access.;Offline+wallet+payments+with+safe+sync.;AI-driven+parking+insights." alt="Typing SVG"/>`{=html}
+`</a>`{=html}
 
----
-
-## 1. Features
-
-- **Offline prepaid wallet** stored on the device (local SQLite).
-- **Parking fee calculation** that reuses SmartPark AI's existing fee logic:
-  ₹100 per hour with a ₹100 minimum charge.
-- **Offline Payment** that works with no internet and records the
-  transaction locally.
-- **Automatic synchronization** of pending transactions to the server
-  database when internet connectivity returns.
-- **Duplicate transaction prevention** (unique transaction ID + idempotent
-  sync).
-- **Payment receipt** generation/printing.
-- **Clear payment statuses**: `PAYMENT_SUCCESS`, `OFFLINE_PENDING_SYNC`,
-  `SYNCED`, `PAYMENT_FAILED`.
-- **Insuffient Wallet Balance** handling (payment never completes).
-
-Existing Razorpay online payments, booking, parking, vehicle, admin, and
-authentication features are **preserved** and work as before.
-
----
-
-## 2. Architecture
-
+```{=html}
+<p>
 ```
-User
-  ↓
-SmartPark AI
-  ↓
-Parking Fee Calculation
-  ↓
-Offline Payment Module
-  ↓
-Local Wallet                 (SQLite: instance/offline_wallet.db)
-  ↓
-Local Database (SQLite)      (offline_transactions)
-  ↓
-Offline Transaction          (status OFFLINE_PENDING_SYNC)
-  ↓
-Internet Available?
-  ↓
-Backend Synchronization      (/api/offline/sync)
-  ↓
-Server Database             (MySQL: server_wallets, server_offline_transactions)
+`<img src="https://img.shields.io/badge/Project-College%20Prototype-0ea5e9?style=for-the-badge" alt="College prototype"/>`{=html}
+`<img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python"/>`{=html}
+`<img src="https://img.shields.io/badge/Flask-Backend-000000?style=for-the-badge&logo=flask" alt="Flask"/>`{=html}
+`<img src="https://img.shields.io/badge/IoT-ESP32-DC6B24?style=for-the-badge" alt="IoT"/>`{=html}
+`<img src="https://img.shields.io/badge/Database-MySQL%20%2B%20SQLite-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="Databases"/>`{=html}
+```{=html}
+</p>
+```
+**An integrated smart parking prototype combining web technology, IoT
+hardware, secure gate access, digital payments and parking analytics.**
+
+[Features](#-core-features) · [Architecture](#-system-architecture) ·
+[Setup](#-getting-started) · [API](#-api-reference) ·
+[Testing](#-testing)
+:::
+
+------------------------------------------------------------------------
+
+## 🚘 About the Project
+
+**SmartPark AI** is an IoT-based smart vehicle parking management system
+designed to improve the way parking facilities manage vehicle entry,
+exit, payments and parking-space availability.
+
+The project brings together a Flask web application, MySQL database,
+ESP32 gate controller, RFID identification, QR-based access and an
+offline prepaid wallet. It also provides an administration dashboard
+with parking analytics and report exports.
+
+A key capability is its **offline payment workflow**: a user can pay a
+parking fee from a locally stored simulated wallet even when internet
+connectivity is unavailable. Pending transactions are synchronized with
+the server when connectivity returns.
+
+> **Project scope:** This is a college prototype. Wallet balances and
+> offline payments are simulated; no real-money banking is performed.
+
+## ✨ Core Features
+
+```{=html}
+<table>
+```
+```{=html}
+<tr>
+```
+```{=html}
+<td width="50%" valign="top">
+```
+### 🅿️ Smart Parking
+
+-   User authentication and vehicle management
+-   Parking slot booking and availability
+-   Entry-time and exit-time tracking
+-   Parking fee calculation
+-   Slot release after successful checkout
+
+### 📲 Smart Gate Access
+
+-   QR-code based vehicle access
+-   RFID card-based identification
+-   ESP32 gate controller integration
+-   Servo-operated gate
+-   Gate command acknowledgement and retry
+
+```{=html}
+</td>
+```
+```{=html}
+<td width="50%" valign="top">
+```
+### 💳 Payment System
+
+-   Existing Razorpay test-mode checkout
+-   Offline prepaid wallet
+-   Local transaction recording
+-   Printable payment receipts
+-   Payment history and wallet balance
+-   Automatic pending-payment synchronization
+
+### 📊 Admin & Analytics
+
+-   Vehicle and parking-slot management
+-   Occupancy and booking insights
+-   Peak entry-hour analysis
+-   Revenue and parking-duration trends
+-   Excel and PDF report exports
+
+```{=html}
+</td>
+```
+```{=html}
+</tr>
+```
+```{=html}
+</table>
+```
+## 🧠 What Makes SmartPark AI Different?
+
+  -----------------------------------------------------------------------
+  Capability                          How it helps
+  ----------------------------------- -----------------------------------
+  Offline-first wallet                Allows simulated wallet payments
+                                      without internet
+
+  Dual storage approach               Uses local SQLite for offline
+                                      records and MySQL for server data
+
+  Idempotent synchronization          Prevents duplicate transaction
+                                      records during sync
+
+  QR + RFID access                    Supports two vehicle identification
+                                      methods
+
+  ESP32 gate control                  Connects web authorization to
+                                      physical gate movement
+
+  AI Analytics dashboard              Presents occupancy, booking and
+                                      revenue insights
+  -----------------------------------------------------------------------
+
+## 🖥️ Screenshots & Demo
+
+> Add your real application screenshots and short GIF recordings to the
+> repository. Suggested paths are shown below; replace them with your
+> actual image filenames.
+
+::: {align="center"}
+  Application            Suggested screenshot
+  ---------------------- ----------------------------------------
+  Main dashboard         `docs/screenshots/dashboard.png`
+  Parking slot layout    `docs/screenshots/parking-slots.png`
+  QR entry scanner       `docs/screenshots/qr-entry.png`
+  Offline wallet         `docs/screenshots/offline-wallet.png`
+  Payment receipt        `docs/screenshots/payment-receipt.png`
+  Admin AI analytics     `docs/screenshots/ai-analytics.png`
+  ESP32 gate prototype   `docs/screenshots/esp32-gate.jpg`
+:::
+
+When you add the screenshots, display them using Markdown, for example:
+
+``` md
+![SmartPark AI Dashboard](docs/screenshots/dashboard.png)
 ```
 
-Two databases are used via Flask-SQLAlchemy **binds**:
+For an animated demo, record a short GIF and add it like this:
 
-| Data | Storage |
-|------|---------|
-| Existing SmartPark AI data (users, bookings, vehicles, slots …) | MySQL (`smart_parking`) |
-| Offline wallet + pending offline transactions | Local SQLite (`instance/offline_wallet.db`) |
-| Server-side copies of wallets + synced offline transactions | MySQL (`server_wallets`, `server_offline_transactions`) |
+``` md
+![SmartPark AI Demo](docs/demos/smartpark-demo.gif)
+```
 
-The offline module never requires the MySQL server or the internet to record
-a wallet payment — it writes to the local SQLite database.
+## 🏗️ System Architecture
 
----
+``` mermaid
+flowchart TD
+    A[User / Admin] --> B[SmartPark AI Web Application]
+    B --> C[Flask Backend]
+    C --> D[Authentication and Booking]
+    C --> E[QR / RFID Authorization]
+    C --> F[Payment Services]
+    C --> G[Admin Analytics]
+    E --> H[Gate Command API]
+    H --> I[ESP32 Controller]
+    I --> J[Servo Gate]
+    I --> K[IR Sensors and RFID Reader]
+    F --> L[Online Razorpay Test Mode]
+    F --> M[Offline Wallet - SQLite]
+    M --> N[Pending Transactions]
+    N --> O{Internet Available?}
+    O -->|Yes| P[Sync API]
+    O -->|No| N
+    P --> Q[MySQL Server Database]
+    D --> Q
+    G --> Q
+```
 
-## 3. Offline Payment Workflow
+### Technology Stack
 
-1. User enters the parking area.
-2. The existing SmartPark AI system identifies the vehicle/user and assigns a
-   parking slot (booking flow).
-3. The system records entry time.
-4. On exit, the parking fee is calculated from the booking duration.
-5. The check-out / payment screen displays:
-   - Vehicle number
-   - Parking duration
-   - Parking fee
-   - Wallet balance
-6. The user selects **Pay Offline**.
-7. The module:
-   - Checks the locally stored wallet balance.
-   - If the balance is sufficient, deducts the fee locally.
-   - Generates a unique transaction ID.
-   - Saves the transaction locally with status `OFFLINE_PENDING_SYNC`.
-   - Generates/displays a payment receipt.
-8. If there is no internet, payment still works.
-9. When internet returns, pending transactions sync automatically (status →
-   `SYNCED`). Duplicate sync is prevented.
-10. If the wallet balance is insufficient, the module shows **Insufficient
-    Wallet Balance** and does not complete the payment.
-11. The system continues working normally when internet returns.
+  Layer            Technologies
+  ---------------- ----------------------------------------------------
+  Backend          Python, Flask, Flask-SQLAlchemy
+  Authentication   Flask-Login, Bcrypt
+  Database         MySQL, SQLite
+  Frontend         HTML, CSS, Bootstrap, JavaScript
+  Payment          Razorpay Test Mode, simulated offline wallet
+  IoT hardware     ESP32, RC522 RFID, SG90 servo, IR sensors
+  QR access        QR-code based entry authorization
+  Analytics        Python, pandas, scikit-learn, Matplotlib, Chart.js
+  Reports          openpyxl, ReportLab
+  Testing          pytest
 
----
+## 🔄 Offline Payment Workflow
 
-## 4. Synchronization Logic
+The offline wallet is designed to keep the payment process available
+when the internet connection is interrupted.
 
-- `services/sync_service.py::synchronize_pending()` collects all local
-  transactions with status `OFFLINE_PENDING_SYNC` and pushes each one.
-- `synchronize_transaction()`:
-  - Checks the **server** for an existing `transaction_id`. If present, it is
-    `already_synced` (a duplicate) and is simply marked `SYNCED` locally —
-    **no duplicate row, no double deduction**.
-  - Otherwise, writes a `ServerOfflineTransaction` row in MySQL and mirrors
-    the wallet balance change in `server_wallets`.
-  - Marks the local transaction `SYNCED` and sets `sync_time`.
-- The sync API endpoint (`/api/offline/sync`) enforces the same uniqueness
-  server-side, so even manual/duplicate submissions are safe.
-- `utils/connectivity.py::has_internet()` performs a lightweight TCP socket
-  reachability check. If offline, payments remain pending and sync runs later
-  automatically.
-- Route `POST /offline-payment/sync` also triggers a manual sync.
+``` mermaid
+flowchart TD
+    A[Vehicle checkout] --> B[Calculate parking fee]
+    B --> C[Read local wallet balance]
+    C --> D{Enough balance?}
+    D -->|No| E[Show insufficient balance]
+    D -->|Yes| F[Deduct simulated wallet amount]
+    F --> G[Create unique transaction ID]
+    G --> H[Save transaction in local SQLite]
+    H --> I[Set OFFLINE_PENDING_SYNC]
+    I --> J[Generate receipt]
+    J --> K{Internet available?}
+    K -->|No| L[Keep transaction pending]
+    L --> K
+    K -->|Yes| M[Send transaction to sync API]
+    M --> N{Already recorded on server?}
+    N -->|Yes| O[Mark local transaction SYNCED]
+    N -->|No| P[Save server transaction]
+    P --> Q[Update server wallet record]
+    Q --> O
+```
 
----
+### Payment statuses
 
-## 5. API Endpoints (Synchronization)
+  -----------------------------------------------------------------------
+  Status                              Meaning
+  ----------------------------------- -----------------------------------
+  `PAYMENT_SUCCESS`                   Payment completed successfully
 
-### `POST /api/offline/sync`
-Receives a batch of offline transactions from a device and records them in the
-server MySQL database (duplicate-safe).
+  `OFFLINE_PENDING_SYNC`              Payment recorded locally and
+                                      awaiting synchronization
 
-Request JSON:
-```json
+  `SYNCED`                            Transaction synchronized with the
+                                      server
+
+  `PAYMENT_FAILED`                    Payment did not complete
+  -----------------------------------------------------------------------
+
+### Synchronization safeguards
+
+-   Every offline payment receives a unique transaction ID.
+-   The server checks whether the transaction ID already exists.
+-   Duplicate submissions are treated as already synchronized.
+-   Wallet balance is checked before a deduction.
+-   Failed synchronization can be retried later.
+-   Local payment records remain available while the device is offline.
+
+## 🔌 ESP32 Gate Controller
+
+The ESP32 node connects the software authorization workflow to the
+physical gate prototype.
+
+**Firmware location:** `esp32/smartpark_gate/`
+
+  Component      Purpose
+  -------------- ----------------------------------
+  ESP32 DevKit   Main gate controller
+  RC522          RFID card reader
+  SG90 servo     Gate movement
+  IR sensors     Parking-slot occupancy detection
+  Wi-Fi          Communication with Flask backend
+
+### Gate authorization flow
+
+``` mermaid
+sequenceDiagram
+    actor Driver
+    participant App as Flask Application
+    participant API as Gate API
+    participant ESP as ESP32
+    participant Servo
+
+    Driver->>App: Scan QR / tap RFID
+    App->>API: Validate entry authorization
+    API->>API: Create PENDING gate command
+    ESP->>API: Poll for gate command
+    API-->>ESP: OPEN_GATE command
+    ESP->>Servo: Open gate
+    ESP->>API: Send ACK
+    API-->>App: Gate command acknowledged
+```
+
+The firmware also reports parking-slot occupancy changes to
+`/api/iot/sensors` and sends a periodic heartbeat. Device requests use
+the `X-Device-Key` header.
+
+### Firmware files
+
+``` text
+esp32/
+├── platformio.ini
+├── README.md
+└── smartpark_gate/
+    ├── smartpark_gate.ino
+    ├── config.example.h
+    └── config.h              # Local configuration; do not commit secrets
+```
+
+### Hardware configuration
+
+  Hardware            GPIO / connection
+  ------------------- ---------------------
+  Servo               GPIO 13
+  IR sensors P1--P4   GPIO 32, 33, 25, 26
+  RC522 SDA / SS      GPIO 5
+  RC522 SCK           GPIO 18
+  RC522 MOSI          GPIO 23
+  RC522 MISO          GPIO 19
+  RC522 RST           GPIO 27
+
+Use a suitable external 5 V supply for the servo and connect the grounds
+together. Check the hardware guide in `esp32/README.md` before wiring.
+
+### Run the ESP32 simulator
+
+``` bash
+venv\Scripts\python scripts/simulate_esp32.py --sensors
+venv\Scripts\python scripts/simulate_esp32.py --watch
+```
+
+## 📡 API Reference
+
+### Offline payment routes
+
+  ---------------------------------------------------------------------------------------------
+  Endpoint                                      Method                  Purpose
+  --------------------------------------------- ----------------------- -----------------------
+  `/offline-payment`                            GET                     Offline payment gateway
+
+  `/offline-payment/pay`                        POST                    Make an offline wallet
+                                                                        payment
+
+  `/offline-payment/sync`                       POST                    Manually synchronize
+                                                                        pending payments
+
+  `/offline-payment/history`                    GET                     View offline payment
+                                                                        history
+
+  `/offline-payment/receipt/<transaction_id>`   GET                     View printable receipt
+
+  `/offline-payment/api/balance`                GET                     Get wallet balance
+
+  `/offline-payment/api/pending`                GET                     Get pending
+                                                                        transactions
+
+  `/wallet`                                     GET                     View wallet
+
+  `/wallet/recharge`                            POST                    Simulated wallet
+                                                                        recharge
+
+  `/wallet/set-balance`                         POST                    Developer balance
+                                                                        helper
+
+  `/api/offline/sync`                           POST                    Synchronize
+                                                                        transactions with
+                                                                        server
+
+  `/api/offline/status`                         GET                     Check offline module
+                                                                        status
+  ---------------------------------------------------------------------------------------------
+
+### Offline synchronization API
+
+**`POST /api/offline/sync`**
+
+Example request:
+
+``` json
 {
   "user_id": 1,
   "transactions": [
@@ -135,383 +384,324 @@ Request JSON:
   ]
 }
 ```
-Response:
-```json
+
+Example response:
+
+``` json
 {
   "synced": 1,
   "received": 1,
   "results": [
-    {"transaction_id": "TXN-...", "status": "synced", "duplicate": false}
+    {
+      "transaction_id": "TXN-ABCDEF123456",
+      "status": "synced",
+      "duplicate": false
+    }
   ]
 }
 ```
-Re-sending the same `transaction_id` returns `"status": "already_synced"`.
 
-### Other Offline Module Routes
+Resending an existing transaction ID returns an `already_synced` result
+rather than creating a duplicate transaction.
 
-| Route | Method | Purpose |
-|-------|--------|---------|
-| `/offline-payment` | GET | Gateway page (balance, fee, Pay Offline) |
-| `/offline-payment/pay` | POST | Perform an offline wallet payment |
-| `/offline-payment/sync` | POST | Manually sync pending transactions |
-| `/offline-payment/history` | GET | List the user's offline payments |
-| `/offline-payment/receipt/<transaction_id>` | GET | Printable receipt |
-| `/offline-payment/api/balance` | GET | Wallet balance (JSON) |
-| `/offline-payment/api/pending` | GET | Pending transactions (JSON) |
-| `/wallet` | GET | View wallet balance |
-| `/wallet/recharge` | POST | Simulated recharge |
-| `/wallet/set-balance` | POST | Developer helper: set a balance |
-| `/api/offline/sync` | POST | Sync API (server MySQL record) |
-| `/api/offline/status` | GET | Health/connectivity check |
+### Other connected functionality
 
----
+  Endpoint                                Purpose
+  --------------------------------------- ------------------------------
+  `/api/iot/gate/command`                 ESP32 gate command polling
+  `/api/iot/gate/ack`                     Gate command acknowledgement
+  `/api/iot/sensors`                      Slot sensor updates
+  `/api/entry/gate/status/<command_id>`   Check gate command status
+  `/api/entry/gate/open`                  Queue a gate-open retry
+  `/admin/reports/export/excel`           Export Excel report
+  `/admin/reports/export/pdf`             Export PDF report
 
-## 6. Database Schema
+## 🗄️ Database Design
 
-### Local SQLite — `instance/offline_wallet.db`
+SmartPark AI uses separate storage for the main application and offline
+payment records.
 
-**`wallets`**
-| column | type | notes |
-|--------|------|-------|
-| wallet_id | INTEGER | PK |
-| user_id | INTEGER | UNIQUE, NOT NULL |
-| balance | NUMERIC(10,2) | default 0, never negative |
-| last_updated | DATETIME | updated on change |
+  --------------------------------------------------------------------------------------
+  Database                       Tables / data                   Responsibility
+  ------------------------------ ------------------------------- -----------------------
+  MySQL `smart_parking`          Users, bookings, vehicles,      Main application
+                                 slots and application data      database
 
-**`offline_transactions`**
-| column | type | notes |
-|--------|------|-------|
-| id | INTEGER | PK |
-| transaction_id | VARCHAR(64) | UNIQUE, indexed |
-| user_id | INTEGER | indexed |
-| vehicle_number | VARCHAR(20) | NOT NULL |
-| parking_id | INTEGER | NOT NULL |
-| amount | NUMERIC(10,2) | NOT NULL |
-| transaction_time | DATETIME | NOT NULL |
-| payment_method | VARCHAR(20) | default "wallet" |
-| status | ENUM | PAYMENT_SUCCESS / OFFLINE_PENDING_SYNC / SYNCED / PAYMENT_FAILED |
-| sync_time | DATETIME | nullable |
+  Local SQLite                   `wallets`,                      Local wallet and
+  `instance/offline_wallet.db`   `offline_transactions`          offline payment records
 
-### MySQL — `smart_parking` (server database)
+  MySQL `smart_parking`          `server_wallets`,               Server-side wallet
+                                 `server_offline_transactions`   mirror and synchronized
+                                                                 transactions
+  --------------------------------------------------------------------------------------
 
-**`server_wallets`**
-| column | type |
-|--------|------|
-| wallet_id | INT (PK) |
-| user_id | INT (UNIQUE) |
-| balance | DECIMAL(10,2) |
-| last_updated | DATETIME |
+### Offline transaction structure
 
-**`server_offline_transactions`**
-| column | type |
-|--------|------|
-| id | INT (PK) |
-| transaction_id | VARCHAR(64) (UNIQUE, indexed) |
-| user_id | INT (indexed) |
-| vehicle_number | VARCHAR(20) |
-| parking_id | INT |
-| amount | DECIMAL(10,2) |
-| transaction_time | DATETIME |
-| payment_method | VARCHAR(20) |
-| status | VARCHAR(30) |
-| synced_at | DATETIME |
+  Field                       Description
+  --------------------------- ----------------------------------
+  `transaction_id`            Unique transaction identifier
+  `user_id`                   User associated with the payment
+  `vehicle_number`            Vehicle registration number
+  `parking_id`                Parking reference
+  `amount`                    Payment amount
+  `transaction_time`          Time of transaction
+  `payment_method`            Payment method, default `wallet`
+  `status`                    Current transaction status
+  `sync_time` / `synced_at`   Synchronization timestamp
 
----
+## 📁 Project Structure
 
-## 7. Security (College Prototype)
+The following is a feature-oriented overview of important files
+described in this project documentation. Your complete repository may
+contain additional files.
 
-- **Unique transaction IDs** (UUID-based) prevent duplicate payments/sync.
-- **Duplicate transaction processing** is prevented both locally and on the
-  server (idempotent sync by `transaction_id`).
-- **Wallet balance is validated before deduction** — insufficient balance
-  aborts the payment.
-- **Transaction timestamps** are stored (`transaction_time`, `sync_time`).
-- **Transaction amount is validated** (must be > 0).
-- **Transaction status is maintained** through the full lifecycle.
-- **Authenticated user IDs** (`login_required`, `current_user`) — users can
-  only pay from their own wallet.
-- **Negative wallet balances are never allowed** — balance is clamped and
-  checked before every deduction.
+``` text
+SmartPark-AI/
+│
+├── app.py
+├── config.py
+├── requirements.txt
+├── create_admin.py
+├── init_offline_db.py
+├── seed_offline_test.py
+│
+├── models/
+│   ├── wallet.py
+│   ├── offline_transaction.py
+│   ├── server_wallet.py
+│   └── server_offline_transaction.py
+│
+├── routes/
+│   ├── offline_payment.py
+│   ├── wallet.py
+│   └── sync_api.py
+│
+├── services/
+│   ├── offline_payment.py
+│   └── sync_service.py
+│
+├── utils/
+│   └── connectivity.py
+│
+├── templates/
+│   ├── offline_payment/
+│   ├── wallet/
+│   ├── payment/
+│   └── base.html
+│
+├── esp32/
+│   ├── platformio.ini
+│   ├── README.md
+│   └── smartpark_gate/
+│
+├── scripts/
+│   └── simulate_esp32.py
+│
+├── tests/
+│   └── test_offline_payment.py
+│
+├── docs/
+│   ├── screenshots/
+│   └── demos/
+│
+└── instance/
+    └── offline_wallet.db
+```
 
----
+## ⚙️ Getting Started
 
-## 8. Files Created / Modified
+### Prerequisites
 
-### New files
-- `models/wallet.py` — local SQLite `Wallet` model.
-- `models/offline_transaction.py` — local SQLite `OfflineTransaction` model.
-- `models/server_wallet.py` — server MySQL `ServerWallet` model.
-- `models/server_offline_transaction.py` — server MySQL
-  `ServerOfflineTransaction` model.
-- `services/__init__.py` — services package marker.
-- `services/offline_payment.py` — core offline payment business logic.
-- `services/sync_service.py` — synchronization service.
-- `utils/connectivity.py` — internet connectivity detection.
-- `routes/offline_payment.py` — offline payment blueprint.
-- `routes/wallet.py` — wallet blueprint.
-- `routes/sync_api.py` — sync API blueprint.
-- `templates/offline_payment/index.html` — offline payment gateway page.
-- `templates/offline_payment/receipt.html` — offline payment receipt.
-- `templates/offline_payment/history.html` — payment history page.
-- `templates/wallet/view.html` — wallet balance/recharge page.
-- `init_offline_db.py` — creates the offline (SQLite) + server (MySQL) tables.
-- `seed_offline_test.py` — seeds sample users, wallets, and test balances.
-- `tests/__init__.py` — tests package marker.
-- `tests/test_offline_payment.py` — 10 automated test cases.
+-   Python 3.11 or later
+-   MySQL Server
+-   Git
+-   Windows PowerShell for the commands below
+-   ESP32 hardware (optional for web-app testing)
 
-### Modified files
-- `config.py` — added `SQLALCHEMY_BINDS["offline"]` (local SQLite);
-  ensured the `instance/` directory exists.
-- `app.py` — imported/registered the offline module models and blueprints.
-- `routes/payment.py` — made the Razorpay `checkout` route graceful when the
-  device is offline (falls back to showing the Offline Payment section).
-- `templates/payment/checkout.html` — added an **Offline Payment (Prepaid
-  Wallet)** section; guards the Razorpay script when no order exists.
-- `templates/base.html` — added **Offline Payment** and **Wallet** nav links.
-- `requirements.txt` — added `pytest` and `requests` (UTF-16 preserved).
+### 1. Clone the repository
 
-No existing feature was removed or rewritten.
+``` bash
+git clone https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
+cd YOUR_REPOSITORY
+```
 
----
+Replace the repository URL with your actual GitHub repository URL.
 
-## 9. Run the Project
+### 2. Create and activate a virtual environment
 
-Requirements: Python 3.11+, MySQL running locally with database
-`smart_parking` (user `root`, password `1234` — adjust in `config.py`).
-
-```bash
-# 1. (Re)create the virtual environment and install deps
+``` powershell
 python -m venv venv
-venv\Scripts\pip install -r requirements.txt
-
-# 2. Create/seed sample data
-venv\Scripts\python create_admin.py
-venv\Scripts\python seed_offline_test.py
-
-# 3. Create the offline-module tables (SQLite + MySQL)
-venv\Scripts\python init_offline_db.py
-
-# 4. Run the app
-venv\Scripts\python app.py
+venv\Scripts\activate
 ```
 
-Open `http://127.0.0.1:5000` and log in. Camera scanning from a phone requires
-the HTTPS runner instead:
+### 3. Install dependencies
 
-```bash
-# Set PUBLIC_BASE_URL=https://<laptop-ip>:5443 in .env first.
-venv\Scripts\python run_https.py
+``` powershell
+pip install -r requirements.txt
 ```
 
-Open the HTTPS scanner URL on the phone and accept the local certificate
-warning once. The normal HTTP page keeps manual token entry available.
+### 4. Configure MySQL
 
----
+Create the application database:
 
-## 10. Test the Offline Payment
-
-1. Log in as `rahul@test.com` / `Test@123` (wallet balance ₹500.00).
-2. Book a parking slot (or open **Offline Payment** from the navbar).
-3. On the checkout/payment screen, click **Pay Offline**.
-4. Enter the vehicle number and fee (or it is pre-filled), click
-   **Pay Offline**.
-5. Confirm the receipt, transaction ID, wallet balance after, and status.
-6. On **Offline Payment** → **Payment History**, the transaction shows
-   `OFFLINE_PENDING_SYNC` (or `SYNCED` if online).
-7. While online, click **Synchronize Now** — status becomes `SYNCED`.
-
-### Simulating offline
-- Disable your Wi-Fi/internet or block port 53. The app still lets you pay
-  (payments stay `OFFLINE_PENDING_SYNC`) and shows the "Offline" badge.
-- Re-enable internet and click **Synchronize Now** — status becomes `SYNCED`.
-
-### Insufficient balance
-- Log in as `amit@test.com` / `Test@123` (balance ₹0.00) and try to pay —
-  you will see **Insufficient Wallet Balance**.
-
----
-
-## 11. Run the Automated Tests
-
-```bash
-venv\Scripts\python -m pytest tests/test_offline_payment.py -v
+``` sql
+CREATE DATABASE smart_parking;
 ```
 
-The 10 test cases:
-1. Successful offline payment
-2. Insuffient wallet balance
-3. Payment while internet is unavailable
-4. Payment synchronization after internet returns
-5. Duplicate transaction prevention
-6. Failed synchronization and retry
-7. Multiple pending offline transactions
-8. Wallet balance update
-9. Correct parking fee calculation
+Configure your database connection in `config.py` or your environment
+configuration. Use your own local credentials; do not publish passwords
+or secret keys in GitHub.
+
+### 5. Configure environment variables
+
+Create a local `.env` file if your application configuration uses
+environment variables.
+
+Example placeholders:
+
+``` env
+SECRET_KEY=replace-with-a-long-random-secret
+DATABASE_URL=mysql+pymysql://YOUR_DB_USER:YOUR_DB_PASSWORD@localhost/smart_parking
+PUBLIC_BASE_URL=http://YOUR_LAN_IP:5000
+IOT_DEVICE_API_KEY=replace-with-your-device-key
+```
+
+Use the exact variable names and configuration format expected by your
+current application. Keep `.env`, local device configuration and real
+credentials out of version control.
+
+### 6. Initialize application data
+
+Run the setup commands used by this project:
+
+``` powershell
+python create_admin.py
+python seed_offline_test.py
+python init_offline_db.py
+```
+
+If your database schema uses Flask-Migrate, apply the required
+migrations as well:
+
+``` powershell
+python -m flask --app app db upgrade
+```
+
+### 7. Start the application
+
+``` powershell
+python app.py
+```
+
+Open:
+
+``` text
+http://127.0.0.1:5000
+```
+
+### 8. Optional: HTTPS scanner access
+
+For phone-camera QR scanning in the local network, configure the HTTPS
+runner and the correct local base URL as required by your project:
+
+``` powershell
+python run_https.py
+```
+
+Use the HTTPS scanner URL on your phone and follow your local
+certificate setup instructions.
+
+## 🧪 Testing
+
+Run the offline payment test suite:
+
+``` powershell
+python -m pytest tests/test_offline_payment.py -v
+```
+
+The documented test suite contains **10 automated test cases**:
+
+1.  Successful offline payment
+2.  Insufficient wallet balance
+3.  Payment while internet is unavailable
+4.  Synchronization after internet returns
+5.  Duplicate transaction prevention
+6.  Failed synchronization and retry
+7.  Multiple pending offline transactions
+8.  Wallet balance update
+9.  Parking fee calculation
 10. Receipt generation
 
-The tests are fully isolated — they run against temporary SQLite databases
-and never touch the real MySQL database or the real local wallet file.
+The tests use temporary SQLite databases so they do not modify the
+normal local wallet file or the real MySQL database.
 
----
+## 👤 Sample Test Accounts
 
-## 12. Sample Test Users
+These are sample credentials described for local prototype testing. Use
+them only in a controlled development environment; change or remove
+seeded credentials before any public deployment.
 
-| Email | Password | Wallet Balance |
-|-------|----------|----------------|
-| `rahul@test.com` | `Test@123` | ₹500.00 |
-| `priya@test.com` | `Test@123` | ₹100.00 |
-| `amit@test.com` | `Test@123` | ₹0.00 (insufficient) |
+  Email              Password       Starting wallet balance
+  ------------------ ------------ -------------------------
+  `rahul@test.com`   `Test@123`                     ₹500.00
+  `priya@test.com`   `Test@123`                     ₹100.00
+  `amit@test.com`    `Test@123`                       ₹0.00
 
----
+## 🛡️ Security & Reliability Notes
 
-## 13. How This Integrates with SmartPark AI
+-   Authentication is used to associate payments with the logged-in
+    user.
+-   Wallet balance is validated before a payment deduction.
+-   Negative wallet balances are prevented by the payment logic.
+-   Transaction amounts must be greater than zero.
+-   Unique transaction IDs and server-side duplicate checks support
+    idempotent synchronization.
+-   Payment and synchronization timestamps are maintained.
+-   Keep application secrets, database passwords and ESP32 device keys
+    private.
+-   The offline wallet is simulated and should not be treated as a
+    production financial system.
 
-- **Reuses the existing booking entry/exit flow.** Parking fee calculation
-  mirrors SmartPark AI's existing fee logic (`services/offline_payment.py`).
-- **Drops into the existing payment screen.** The Razorpay checkout page now
-  has an **Offline Payment (Prepaid Wallet)** section; if the device is
-  offline, the Razorpay order fails gracefully and the user can still pay via
-  the offline wallet.
-- **Uses the existing auth & user system.** `current_user.id` identifies the
-  payer, and each user has their own local (SQLite) wallet.
-- **Keeps a clean separation of concerns.** Offline data (SQLite) is local;
-  the server (MySQL) stores mirrored wallets and synced transactions. No
-  existing tables or flows were altered.
+## 🧭 Future Enhancements
 
----
+Potential next steps for the prototype include:
 
-## 14. ESP32 Gate Controller Firmware
+-   Add a live hardware demonstration video.
+-   Improve offline synchronization monitoring and diagnostics.
+-   Add richer parking-demand forecasting and model evaluation.
+-   Expand hardware fault detection and gate telemetry.
+-   Add deployment documentation and production security review.
+-   Improve accessibility and mobile responsiveness.
 
-The `esp32/` folder contains the complete gate-node firmware:
+## 🧑‍💻 Author
 
-- `esp32/smartpark_gate/smartpark_gate.ino` — Wi-Fi, gate polling, servo,
-  sensors, RFID, serial test commands.
-- `esp32/smartpark_gate/config.example.h` — template configuration.
-- `esp32/smartpark_gate/config.h` — your local configuration (git-ignored).
-- `esp32/platformio.ini` — optional PlatformIO build.
-- `esp32/README.md` — wiring table, setup, test and troubleshooting guide.
-- `scripts/simulate_esp32.py` — host-side simulator for testing the gate
-  queue and sensor endpoint without hardware.
+::: {align="center"}
+**Thejas S Gowda**
 
-```bash
-venv\Scripts\python scripts\simulate_esp32.py --sensors
-venv\Scripts\python scripts\simulate_esp32.py --watch
-```
+BE -- Artificial Intelligence & Machine Learning
 
-Firmware flow:
+`<a href="https://github.com/theju007">`{=html}
+`<img src="https://img.shields.io/badge/GitHub-theju007-181717?style=for-the-badge&logo=github" alt="GitHub profile"/>`{=html}
+`</a>`{=html}
+`<a href="https://www.linkedin.com/in/thejas-s-gowda/">`{=html}
+`<img src="https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=for-the-badge&logo=linkedin" alt="LinkedIn profile"/>`{=html}
+`</a>`{=html}
+:::
 
-```
-QR scan / RFID tap
-        ↓
-Flask entry authorization
-        ↓
-gate_commands row (PENDING)
-        ↓
-ESP32 polls /api/iot/gate/command
-        ↓
-Servo opens for GATE_OPEN_MS
-        ↓
-ESP32 posts /api/iot/gate/ack (ACKED)
-```
+## 🙌 Acknowledgements
 
-The same node posts slot occupancy to `/api/iot/sensors` whenever P1–P4
-change, plus a 60-second heartbeat. It sends `X-Device-Key` on every request.
+Built as an academic prototype to explore the integration of web
+development, databases, IoT hardware, payment workflows and data
+analytics in a practical parking-management use case.
 
----
+------------------------------------------------------------------------
 
-## 15. Before You Upload to the ESP32
+::: {align="center"}
+**⭐ If you find this project interesting, consider giving the
+repository a star!**
 
-Complete this checklist first:
+`<sub>`{=html}SmartPark AI · Intelligent Parking Management
+Prototype`</sub>`{=html}
 
-1. **Flash the database migration.** Run
-   `venv\Scripts\python -m flask --app app db upgrade` (or `venv\Scripts\python init_offline_db.py`
-   for the offline tables) so `gate_commands` exists.
-2. **Start the backend** with `venv\Scripts\python app.py`. It must listen on
-   `0.0.0.0:5000`.
-3. **Find the laptop LAN IP** with `ipconfig` and confirm it matches
-   `SERVER_BASE_URL` in `esp32/smartpark_gate/config.h`.
-4. **Put the ESP32 and laptop on the same 2.4 GHz Wi-Fi network.**
-5. **Copy the device key** from `.env` (`IOT_DEVICE_API_KEY`) into
-   `DEVICE_API_KEY` in `config.h`.
-6. **Allow port 5000** through Windows Firewall, or temporarily disable the
-   firewall for the private network.
-7. **Test the API from the laptop:**
-   `venv\Scripts\python test_iot_api.py` should return HTTP 200.
-8. **Confirm slots `001`–`004` exist** in the database; the sensor endpoint
-   rejects any other set of slot names.
-9. **For RFID,** save the card UID in `vehicles.rfid_uid` and keep
-   `GATE_COMMAND_FOR_RFID=false` for the direct-open flow.
-10. **Set the board and port** in Arduino IDE: ESP32 Dev Module, 115200 baud
-    serial monitor, 921600 upload speed.
-11. **Check the wiring** from `esp32/README.md`: servo on GPIO 13, sensors on
-    32/33/25/26, RC522 on 5/18/23/19/27, common ground, external 5 V for the
-    servo.
-12. **Upload and watch the Serial Monitor** for `[WiFi] Connected`,
-    `[Health] OK`, `[Sensors]`, and `[Gate] Command: OPEN_GATE`.
-
-After upload, scan a paid booking QR from the phone. The ESP32 should open the
-gate within roughly 1.5 seconds and acknowledge the command.
-
-### Gate retry and status
-
-If the ESP32 is offline when a QR is scanned, the scan page now keeps checking
-the command status. When the command expires, a **Retry Gate** button appears
-and queues a fresh `OPEN_GATE` command without scanning the QR again.
-
-- `GATE_COMMAND_TTL_SECONDS` (default `120`) controls how long a command stays
-  valid.
-- `GATE_RETRY_WINDOW_SECONDS` (default `900`) controls how long after entry a
-  retry is allowed.
-- `GET /api/entry/gate/status/<command_id>` returns `PENDING`, `SENT`,
-  `ACKED`, `FAILED` or `EXPIRED`.
-- `POST /api/entry/gate/open` with `{"booking_id": <id>}` queues a retry.
-
-### Same-side QR and RFID exit
-
-The entry scanner also handles vehicle exit at the same gate:
-
-- The first valid booking QR scan records entry and opens the gate.
-- Scanning the same booking QR again while the vehicle is active records exit,
-  calculates the fee from the actual entry time, writes an exit log, releases
-  the slot, and opens the gate.
-- A registered vehicle RFID card follows the same toggle behavior. The first
-  scan enters a valid booked vehicle; the next scan for that active vehicle
-  records exit.
-- Repeated scans after completion are rejected and do not open the gate again.
-
-Apply the exit migration before using this flow:
-
-```bash
-venv\Scripts\python -m flask --app app db upgrade
-```
-
-### RFID walk-in parking
-
-An active registered RFID card can enter without an online booking. The system
-allocates the first available slot, records the RFID entry time, and opens the
-entry gate. On the next card scan, the system records the exit request and
-calculates the amount. The owner opens the payment link or **RFID Sessions**
-from the web navigation and pays from the existing wallet. Only after payment
-does the backend release the slot and queue the exit-gate command.
-
----
-
-## 16. Admin Dashboard, AI Analytics and Reports
-
-The admin dashboard now includes:
-
-- Vehicle management at `/admin/vehicles` with search, edit and delete.
-- An **AI Analytics** panel with occupancy rate, predicted occupancy/bookings,
-  peak entry hour, average parking duration, revenue trend, top slots and
-  rule-based recommendations.
-- Seven-day revenue and booking charts plus a vehicle-type breakdown.
-- **Export Excel** and **Export PDF** buttons. Both reports include a summary,
-  the latest bookings, all vehicles and all parking slots.
-
-Export endpoints:
-
-- `GET /admin/reports/export/excel`
-- `GET /admin/reports/export/pdf`
-
-Required packages are listed in `requirements.txt` (`openpyxl`, `reportlab`).
-thank you
+`<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f172a,100:0891b2&height=100&section=footer" width="100%" alt="Footer banner"/>`{=html}
+:::
