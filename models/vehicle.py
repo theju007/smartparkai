@@ -46,6 +46,12 @@ class Vehicle(db.Model):
         nullable=True
     )
 
+    rfid_status = db.Column(
+        db.String(10),
+        nullable=False,
+        default="ACTIVE"
+    )
+
     created_at = db.Column(
         db.DateTime,
         default=datetime.utcnow

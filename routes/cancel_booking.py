@@ -1,7 +1,7 @@
 import os
 
-from flask import Blueprint, redirect, url_for, flash
-from flask_login import login_required
+from flask import Blueprint, abort, redirect, url_for, flash
+from flask_login import current_user, login_required
 
 from extensions import db
 from models.booking import Booking
@@ -18,6 +18,12 @@ cancel_booking = Blueprint(
 def cancel(booking_id):
 
     booking = Booking.query.get_or_404(booking_id)
+
+    if (
+        booking.user_id != current_user.id
+        and current_user.role != "Admin"
+    ):
+        abort(403)
 
     # Already completed?
     if booking.status == "Completed":
@@ -61,6 +67,8 @@ def cancel(booking_id):
             os.remove(qr_path)
 
         booking.qr_filename = None
+        booking.qr_token_hash = None
+        booking.qr_token_created_at = None
 
     db.session.commit()
 

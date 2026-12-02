@@ -1,0 +1,79 @@
+<div class="smartpark-chat"
+     id="smartparkChat"
+     data-authenticated="{{ 'true' if current_user.is_authenticated else 'false' }}"
+     data-login-url="{{ url_for('auth.login') }}"
+     data-dashboard-url="{{ url_for('auth.dashboard') }}">
+
+    <!-- Floating button -->
+    <button class="smartpark-chat-btn" id="smartparkChatBtn" aria-label="Open SmartPark AI Assistant">
+        <i class="bi bi-chat-dots-fill"></i>
+        <span class="smartpark-chat-btn-label">SmartPark AI</span>
+    </button>
+
+    <!-- Chat window -->
+    <div class="smartpark-chat-window" id="smartparkChatWindow" aria-hidden="true">
+        <div class="smartpark-chat-header">
+            <div class="smartpark-chat-avatar">
+                <i class="bi bi-robot"></i>
+            </div>
+            <div class="smartpark-chat-title">
+                <span class="smartpark-chat-name">SmartPark AI Assistant</span>
+                <span class="smartpark-chat-status">
+                    <span class="smartpark-online-dot"></span> Online
+                </span>
+            </div>
+            <button class="smartpark-chat-close" id="smartparkChatClose" aria-label="Close chat">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+
+        <div class="smartpark-chat-messages" id="smartparkChatMessages">
+
+            <div class="smartpark-msg smartpark-msg-bot">
+                <div class="smartpark-msg-bubble">
+                    <i class="bi bi-robot me-1"></i>
+                    Hi! I'm your <b>SmartPark AI Assistant</b>. 🚗<br>
+                    Ask me about parking slots, prices, bookings, payments,
+                    QR codes and more — I check the live system for you.
+                </div>
+            </div>
+
+            <div class="smartpark-msg smartpark-msg-bot">
+                <div class="smartpark-msg-bubble">
+                    Here are some things you can ask:
+                </div>
+            </div>
+
+            <div class="smartpark-quick-questions">
+                <button class="smartpark-quick-item" data-question="How many parking slots are available?">Available slots</button>
+                <button class="smartpark-quick-item" data-question="How much does parking cost?">Parking price</button>
+                <button class="smartpark-quick-item" data-question="How do I book a parking slot?">How to book?</button>
+                <button class="smartpark-quick-item" data-question="What is my booking status?">My booking</button>
+                <button class="smartpark-quick-item" data-question="Is my payment successful?">Payment status</button>
+                <button class="smartpark-quick-item" data-question="Where can I find my QR code?">QR code</button>
+                <button class="smartpark-quick-item" data-question="How does RFID entry work?">RFID entry</button>
+                <button class="smartpark-quick-item" data-question="What are the parking rules?">Parking rules</button>
+            </div>
+
+        </div>
+
+        <div class="smartpark-typing" id="smartparkTyping" hidden>
+            <span class="smartpark-typing-dot"></span>
+            <span class="smartpark-typing-dot"></span>
+            <span class="smartpark-typing-dot"></span>
+        </div>
+
+        <form class="smartpark-chat-input" id="smartparkChatForm">
+            <input type="text"
+                   id="smartparkChatText"
+                   class="smartpark-input"
+                   placeholder="Ask about parking..."
+                   maxlength="1000"
+                   autocomplete="off">
+            <button type="submit" class="smartpark-send" aria-label="Send message">
+                <i class="bi bi-send-fill"></i>
+            </button>
+        </form>
+    </div>
+
+</div>

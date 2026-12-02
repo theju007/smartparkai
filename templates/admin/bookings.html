@@ -1,0 +1,163 @@
+{% extends "admin/layout.html" %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+
+<h2 class="mb-0">Manage Bookings</h2>
+
+<div class="d-flex gap-2">
+
+<a href="{{ url_for('admin.export_excel_report') }}"
+   class="btn btn-success btn-sm">
+    <i class="bi bi-file-earmark-excel"></i>
+    Excel
+</a>
+
+<a href="{{ url_for('admin.export_pdf_report') }}"
+   class="btn btn-danger btn-sm">
+    <i class="bi bi-file-earmark-pdf"></i>
+    PDF
+</a>
+
+</div>
+
+</div>
+
+<form class="row mb-3">
+
+<div class="col-md-4">
+
+<input
+class="form-control"
+name="search"
+placeholder="Search user or slot"
+value="{{ search }}">
+
+</div>
+
+<div class="col-md-3">
+
+<select
+name="status"
+class="form-select">
+
+<option value="">All Status</option>
+
+<option value="Booked">Booked</option>
+<option value="Reserved">Reserved</option>
+<option value="Completed">Completed</option>
+<option value="Cancelled">Cancelled</option>
+
+</select>
+
+</div>
+
+<div class="col-md-2">
+
+<button class="btn btn-primary">
+
+Filter
+
+</button>
+
+</div>
+
+</form>
+
+<table class="table table-bordered table-hover">
+
+<thead class="table-dark">
+
+<tr>
+
+<th>ID</th>
+<th>User</th>
+<th>Vehicle</th>
+<th>Slot</th>
+<th>Amount</th>
+<th>Status</th>
+<th>Payment</th>
+<th>Action</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for booking in bookings %}
+
+<tr>
+
+<td>{{ booking.id }}</td>
+
+<td>{{ booking.user.name }}</td>
+
+<td>{{ booking.vehicle.vehicle_number }}</td>
+
+<td>{{ booking.slot.slot_number }}</td>
+
+<td>₹ {{ booking.parking_fee }}</td>
+
+<td>
+
+{% if booking.status=="Booked" %}
+<span class="badge bg-primary">Booked</span>
+
+{% elif booking.status=="Reserved" %}
+<span class="badge bg-warning text-dark">Reserved</span>
+
+{% elif booking.status=="Completed" %}
+<span class="badge bg-success">Completed</span>
+
+{% else %}
+<span class="badge bg-danger">Cancelled</span>
+
+{% endif %}
+
+</td>
+
+<td>
+
+{% if booking.payment_status=="Paid" %}
+<span class="badge bg-success">Paid</span>
+
+{% else %}
+<span class="badge bg-danger">
+{{ booking.payment_status }}
+</span>
+
+{% endif %}
+
+</td>
+
+<td>
+
+<a
+href="{{ url_for('admin.complete_booking', id=booking.id) }}"
+class="btn btn-success btn-sm">
+
+Complete
+
+</a>
+
+<a
+href="{{ url_for('admin.cancel_booking', id=booking.id) }}"
+class="btn btn-danger btn-sm">
+
+Cancel
+
+</a>
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+{% endblock %}

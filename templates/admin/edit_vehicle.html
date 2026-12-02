@@ -1,0 +1,136 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Edit Vehicle{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+
+    <h2>Edit Vehicle</h2>
+
+    <a href="{{ url_for('admin.vehicles') }}"
+       class="btn btn-outline-secondary">
+        Back to Vehicles
+    </a>
+
+</div>
+
+<div class="card">
+
+    <div class="card-body">
+
+        <p class="text-muted mb-4">
+            Owner:
+            <strong>{{ vehicle.owner.name }}</strong>
+            ({{ vehicle.owner.email }})
+        </p>
+
+        <form method="POST">
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <label class="form-label">Vehicle Number</label>
+                    <input
+                        type="text"
+                        name="vehicle_number"
+                        class="form-control"
+                        value="{{ vehicle.vehicle_number }}"
+                        required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Vehicle Type</label>
+                    {% set vehicle_types = ["Car", "Bike", "SUV", "Truck", "EV"] %}
+                    {% if vehicle.vehicle_type not in vehicle_types %}
+                        {% set vehicle_types = vehicle_types + [vehicle.vehicle_type] %}
+                    {% endif %}
+                    <select name="vehicle_type" class="form-select" required>
+                        {% for option in vehicle_types %}
+                        <option value="{{ option }}"
+                            {% if vehicle.vehicle_type == option %}selected{% endif %}>
+                            {{ option }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Brand</label>
+                    <input
+                        type="text"
+                        name="brand"
+                        class="form-control"
+                        value="{{ vehicle.brand }}"
+                        required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Model</label>
+                    <input
+                        type="text"
+                        name="model"
+                        class="form-control"
+                        value="{{ vehicle.model }}"
+                        required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Color</label>
+                    <input
+                        type="text"
+                        name="color"
+                        class="form-control"
+                        value="{{ vehicle.color }}"
+                        required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">RFID UID</label>
+                    <input
+                        type="text"
+                        name="rfid_uid"
+                        class="form-control"
+                        value="{{ vehicle.rfid_uid or '' }}"
+                        placeholder="e.g. AA BB CC DD">
+                    <div class="form-text">
+                        Leave blank if this vehicle has no RFID card.
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">RFID Status</label>
+                    <select name="rfid_status" class="form-select">
+                        <option value="ACTIVE"
+                            {% if (vehicle.rfid_status or "ACTIVE") == "ACTIVE" %}selected{% endif %}>
+                            ACTIVE
+                        </option>
+                        <option value="BLOCKED"
+                            {% if vehicle.rfid_status == "BLOCKED" %}selected{% endif %}>
+                            BLOCKED
+                        </option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="mt-4">
+
+                <button type="submit" class="btn btn-primary">
+                    Save Changes
+                </button>
+
+                <a href="{{ url_for('admin.vehicles') }}"
+                   class="btn btn-outline-secondary">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,4 +1,5 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash
+
 from flask_login import (
     login_user,
     logout_user,
@@ -73,6 +74,8 @@ def register():
 @auth.route("/login", methods=["GET", "POST"])
 def login():
 
+    next_url = request.form.get("next") or request.args.get("next")
+
     if request.method == "POST":
 
         email = request.form.get("email")
@@ -85,6 +88,16 @@ def login():
             login_user(user)
 
             flash("Login Successful!", "success")
+
+            if (
+                next_url
+                and next_url.startswith("/")
+                and not next_url.startswith("//")
+            ):
+                return redirect(next_url)
+
+            if user.role == "Admin":
+                return redirect(url_for("admin.dashboard"))
 
             return redirect(url_for("auth.dashboard"))
 

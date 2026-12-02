@@ -20,6 +20,7 @@
                 <th>Entry</th>
                 <th>Exit</th>
                 <th>Status</th>
+                <th>Entry</th>
                 <th>Fee</th>
                 <th>QR Code</th>
             </tr>
@@ -64,6 +65,20 @@
             </td>
 
             <td>
+                {% if booking.entry_recorded_at %}
+                    <span class="badge bg-success">
+                        {{ booking.entry_method or "Entered" }}
+                    </span>
+                    <br>
+                    <small class="text-muted">
+                        {{ booking.entry_recorded_at.strftime("%d %b %I:%M %p") }}
+                    </small>
+                {% else %}
+                    <span class="badge bg-secondary">Not entered</span>
+                {% endif %}
+            </td>
+
+            <td>
                 ₹ {{ "%.2f"|format(booking.parking_fee) }}
             </td>
 
@@ -73,8 +88,8 @@
 
                     {% if booking.qr_filename %}
 
-                        <a href="{{ url_for('static',
-                        filename='qr_codes/' + booking.qr_filename) }}"
+                        <a href="{{ url_for('qr_entry.booking_qr',
+                        booking_id=booking.id, v=booking.qr_filename) }}"
                            target="_blank"
                            class="btn btn-primary btn-sm mb-2 w-100">
 
@@ -84,6 +99,22 @@
                         </a>
 
                     {% endif %}
+
+                    <form method="POST"
+                          action="{{ url_for('qr_entry.regenerate_qr',
+                          booking_id=booking.id) }}"
+                          class="mb-2"
+                          onsubmit="return confirm('Generate a new entry code? The previous QR image and manual code will stop working.');">
+
+                        <button type="submit"
+                                class="btn btn-outline-primary btn-sm w-100">
+
+                            <i class="bi bi-arrow-repeat"></i>
+                            New Entry Code
+
+                        </button>
+
+                    </form>
 
                     <a href="{{ url_for('cancel_booking.cancel',
                     booking_id=booking.id) }}"

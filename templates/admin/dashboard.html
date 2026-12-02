@@ -1,0 +1,425 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+
+    <div>
+        <h2 class="mb-0">Admin Dashboard</h2>
+        <small class="text-muted">
+            Live parking operations and AI analytics
+        </small>
+    </div>
+
+    <div class="d-flex gap-2">
+
+        <a href="{{ url_for('admin.export_excel_report') }}"
+           class="btn btn-success">
+            <i class="bi bi-file-earmark-excel"></i>
+            Export Excel
+        </a>
+
+        <a href="{{ url_for('admin.export_pdf_report') }}"
+           class="btn btn-danger">
+            <i class="bi bi-file-earmark-pdf"></i>
+            Export PDF
+        </a>
+
+    </div>
+
+</div>
+
+<div class="row g-3">
+
+    <div class="col-md-4">
+        <div class="card text-bg-primary h-100">
+            <div class="card-body">
+                <h5>Total Users</h5>
+                <h2>{{ total_users }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card text-bg-success h-100">
+            <div class="card-body">
+                <h5>Total Vehicles</h5>
+                <h2>{{ total_vehicles }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card text-bg-warning h-100">
+            <div class="card-body">
+                <h5>Total Bookings</h5>
+                <h2>{{ total_bookings }}</h2>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="row g-3 mt-1">
+
+    <div class="col-md-4">
+        <div class="card border-success h-100">
+            <div class="card-body">
+                <h5>Available Slots</h5>
+                <h3>{{ available_slots }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-warning h-100">
+            <div class="card-body">
+                <h5>Reserved Slots</h5>
+                <h3>{{ reserved_slots }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-danger h-100">
+            <div class="card-body">
+                <h5>Occupied Slots</h5>
+                <h3>{{ occupied_slots }}</h3>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="row g-3 mt-1">
+
+    <div class="col-md-4">
+        <div class="card bg-success text-white h-100">
+            <div class="card-body">
+                <h5>Total Revenue</h5>
+                <h2>₹ {{ total_revenue }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card bg-primary text-white h-100">
+            <div class="card-body">
+                <h5>Today's Revenue</h5>
+                <h2>₹ {{ today_revenue }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card bg-warning text-dark h-100">
+            <div class="card-body">
+                <h5>Today's Bookings</h5>
+                <h2>{{ today_bookings }}</h2>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="card mt-4 border-0 shadow-sm">
+
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+
+        <span>
+            <i class="bi bi-stars"></i>
+            AI Analytics
+        </span>
+
+        <span class="badge bg-info text-dark">
+            Predictive insights
+        </span>
+
+    </div>
+
+    <div class="card-body">
+
+        <div class="row g-3">
+
+            <div class="col-md-3">
+                <div class="border rounded p-3 h-100">
+                    <small class="text-muted">Current Occupancy</small>
+                    <h3 class="mb-2">{{ analytics.occupancy_rate }}%</h3>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-danger"
+                             style="width: {{ analytics.occupancy_rate }}%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="border rounded p-3 h-100">
+                    <small class="text-muted">Predicted Occupancy</small>
+                    <h3 class="mb-0">{{ analytics.predicted_occupancy }}%</h3>
+                    <small class="text-muted">Tomorrow</small>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="border rounded p-3 h-100">
+                    <small class="text-muted">Predicted Bookings</small>
+                    <h3 class="mb-0">{{ analytics.predicted_bookings }}</h3>
+                    <small class="text-muted">Tomorrow</small>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="border rounded p-3 h-100">
+                    <small class="text-muted">Peak Entry Hour</small>
+                    <h5 class="mb-0 mt-2">{{ analytics.peak_hour_label }}</h5>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="row g-3 mt-1">
+
+            <div class="col-md-3">
+                <div class="border rounded p-3 h-100">
+                    <small class="text-muted">Average Parking Time</small>
+                    <h4 class="mb-0">{{ analytics.average_duration_hours }} hrs</h4>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="border rounded p-3 h-100">
+                    <small class="text-muted">Revenue Trend (3 days)</small>
+                    <h4 class="mb-0
+                        {% if analytics.revenue_trend_pct >= 0 %}text-success{% else %}text-danger{% endif %}">
+                        {% if analytics.revenue_trend_pct >= 0 %}+{% endif %}{{ analytics.revenue_trend_pct }}%
+                    </h4>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="border rounded p-3 h-100">
+                    <small class="text-muted">Active Bookings</small>
+                    <h4 class="mb-0">{{ analytics.active_bookings }}</h4>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="border rounded p-3 h-100">
+                    <small class="text-muted">Most Used Slot</small>
+                    <h4 class="mb-0">
+                        {% if analytics.top_slots %}
+                            {{ analytics.top_slots[0].slot_number }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </h4>
+                </div>
+            </div>
+
+        </div>
+
+        <hr class="my-4">
+
+        <h5 class="mb-3">
+            <i class="bi bi-lightbulb"></i>
+            AI Recommendations
+        </h5>
+
+        <ul class="list-group list-group-flush">
+
+            {% for insight in analytics.insights %}
+            <li class="list-group-item px-0">
+                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                {{ insight }}
+            </li>
+            {% endfor %}
+
+        </ul>
+
+    </div>
+
+</div>
+
+<div class="row g-3 mt-1">
+
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">Parking Slot Status</div>
+            <div class="card-body">
+                <canvas id="slotChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">Revenue Overview</div>
+            <div class="card-body">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="row g-3 mt-1">
+
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">7-Day Revenue Trend</div>
+            <div class="card-body">
+                <canvas id="dailyRevenueChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">7-Day Booking Trend</div>
+            <div class="card-body">
+                <canvas id="dailyBookingsChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="row g-3 mt-1">
+
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">Vehicle Type Mix</div>
+            <div class="card-body">
+                <canvas id="vehicleTypeChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">Top Used Slots</div>
+            <div class="card-body">
+
+                {% if analytics.top_slots %}
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th>Slot</th>
+                            <th class="text-end">Bookings</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for slot in analytics.top_slots %}
+                        <tr>
+                            <td>{{ slot.slot_number }}</td>
+                            <td class="text-end">{{ slot.bookings }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-muted mb-0">No booking data yet.</p>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+
+const analytics = {{ analytics | tojson }};
+
+new Chart(document.getElementById("slotChart"), {
+    type: "doughnut",
+    data: {
+        labels: ["Available", "Reserved", "Occupied"],
+        datasets: [{
+            data: [
+                {{ available_slots }},
+                {{ reserved_slots }},
+                {{ occupied_slots }}
+            ],
+            backgroundColor: ["#198754", "#ffc107", "#dc3545"]
+        }]
+    }
+});
+
+new Chart(document.getElementById("revenueChart"), {
+    type: "bar",
+    data: {
+        labels: ["Today's Revenue", "Total Revenue"],
+        datasets: [{
+            label: "Revenue",
+            data: [{{ today_revenue }}, {{ total_revenue }}],
+            backgroundColor: ["#0d6efd", "#198754"]
+        }]
+    },
+    options: {
+        scales: {
+            y: { beginAtZero: true }
+        }
+    }
+});
+
+new Chart(document.getElementById("dailyRevenueChart"), {
+    type: "line",
+    data: {
+        labels: analytics.daily_labels,
+        datasets: [{
+            label: "Revenue (₹)",
+            data: analytics.daily_revenue,
+            borderColor: "#198754",
+            backgroundColor: "rgba(25, 135, 84, 0.15)",
+            fill: true,
+            tension: 0.35
+        }]
+    },
+    options: {
+        scales: {
+            y: { beginAtZero: true }
+        }
+    }
+});
+
+new Chart(document.getElementById("dailyBookingsChart"), {
+    type: "bar",
+    data: {
+        labels: analytics.daily_labels,
+        datasets: [{
+            label: "Bookings",
+            data: analytics.daily_bookings,
+            backgroundColor: "#0d6efd"
+        }]
+    },
+    options: {
+        scales: {
+            y: { beginAtZero: true, ticks: { precision: 0 } }
+        }
+    }
+});
+
+new Chart(document.getElementById("vehicleTypeChart"), {
+    type: "doughnut",
+    data: {
+        labels: analytics.vehicle_types.labels,
+        datasets: [{
+            data: analytics.vehicle_types.values,
+            backgroundColor: [
+                "#0d6efd",
+                "#198754",
+                "#ffc107",
+                "#dc3545",
+                "#6f42c1",
+                "#20c997"
+            ]
+        }]
+    }
+});
+
+</script>
+
+{% endblock %}

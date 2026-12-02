@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}QR Entry Pass{% endblock %}
+
+{% block content %}
+
+<div class="container py-4" style="max-width: 720px;">
+
+    <div class="card shadow-sm">
+        <div class="card-body text-center">
+
+            <h2 class="fw-bold mb-3">QR Entry Pass</h2>
+
+            {% if '127.0.0.1' in config.PUBLIC_BASE_URL
+                  or 'localhost' in config.PUBLIC_BASE_URL %}
+            <div class="alert alert-danger text-start">
+                This QR currently points to localhost, so a phone cannot
+                open it. Set <code>PUBLIC_BASE_URL</code> in <code>.env</code>
+                to your laptop LAN address (for example
+                <code>https://10.105.135.173:5000</code>), restart Flask,
+                and generate a new entry code.
+            </div>
+            {% endif %}
+
+            <p class="text-muted mb-1">
+                Booking #{{ booking.id }} |
+                Slot {{ booking.slot.slot_number if booking.slot else "-" }} |
+                {{ booking.vehicle.vehicle_number if booking.vehicle else "-" }}
+            </p>
+
+            <p class="text-muted">
+                {{ booking.entry_time.strftime("%d %b %Y, %I:%M %p") }}
+                to
+                {{ booking.exit_time.strftime("%d %b %Y, %I:%M %p") }}
+            </p>
+
+            {% if booking.qr_filename %}
+            <img
+                src="{{ url_for('qr_entry.booking_qr', booking_id=booking.id, v=booking.qr_filename) }}"
+                alt="QR entry pass"
+                class="img-thumbnail mb-3"
+                width="260"
+            >
+            {% endif %}
+
+            <div class="alert alert-warning text-start">
+                <strong>Manual entry code</strong>
+                <p class="mb-2 small">
+                    This code is shown once. It is a single-use entry pass;
+                    do not share it with anyone else. Generating a new code
+                    invalidates every older QR image and manual code for this
+                    booking.
+                </p>
+                <code id="rawToken" class="d-block text-break">{{ raw_token }}</code>
+                <button
+                    type="button"
+                    class="btn btn-sm btn-outline-dark mt-2"
+                    id="copyToken"
+                >
+                    Copy Code
+                </button>
+            </div>
+
+            <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+                <a href="{{ url_for('qr_entry.scan') }}"
+                   class="btn btn-success">
+                    Open Entry Scanner
+                </a>
+                <a href="{{ url_for('my_bookings.my_bookings_page') }}"
+                   class="btn btn-outline-secondary">
+                    My Bookings
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById("copyToken").addEventListener("click", async function () {
+    const token = document.getElementById("rawToken").textContent.trim();
+
+    try {
+        await navigator.clipboard.writeText(token);
+        this.textContent = "Copied";
+    } catch (error) {
+        const range = document.createRange();
+        range.selectNodeContents(document.getElementById("rawToken"));
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+    }
+});
+</script>
+{% endblock %}

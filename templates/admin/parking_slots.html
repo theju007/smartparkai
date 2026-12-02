@@ -1,0 +1,99 @@
+{% extends "admin/layout.html" %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between mb-3">
+
+    <h2>Parking Slots</h2>
+
+    <a href="{{ url_for('admin.add_slot') }}"
+       class="btn btn-primary">
+        Add Parking Slot
+    </a>
+
+</div>
+
+<table class="table table-bordered table-hover">
+
+    <thead class="table-dark">
+
+        <tr>
+
+            <th>ID</th>
+
+            <th>Slot</th>
+
+            <th>Floor</th>
+
+            <th>Type</th>
+
+            <th>Status</th>
+
+            <th>Action</th>
+
+        </tr>
+
+    </thead>
+
+    <tbody>
+
+    {% for slot in slots %}
+
+        <tr>
+
+            <td>{{ slot.id }}</td>
+
+            <td>{{ slot.slot_number }}</td>
+
+            <td>{{ slot.floor }}</td>
+
+            <td>{{ slot.slot_type }}</td>
+
+            <td>
+
+                {% if slot.status == "Available" %}
+
+                    <span class="badge bg-success">
+                        Available
+                    </span>
+
+                {% elif slot.status == "Reserved" %}
+
+                    <span class="badge bg-warning text-dark">
+                        Reserved
+                    </span>
+
+                {% else %}
+
+                    <span class="badge bg-danger">
+                        Occupied
+                    </span>
+
+                {% endif %}
+
+            </td>
+
+            <td>
+
+                <a href="{{ url_for('admin.edit_slot', id=slot.id) }}"
+                   class="btn btn-warning btn-sm">
+                    Edit
+                </a>
+
+                <a href="{{ url_for('admin.delete_slot', id=slot.id) }}"
+                   class="btn btn-danger btn-sm"
+                   onclick="return confirm('Delete this parking slot?')">
+                    Delete
+                </a>
+
+            </td>
+
+        </tr>
+
+    {% endfor %}
+
+    </tbody>
+
+</table>
+
+{% endblock %}

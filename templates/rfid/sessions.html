@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}RFID Parking Sessions{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h2 class="mb-1">RFID Parking Sessions</h2>
+            <p class="text-muted mb-0">
+                Pay a pending RFID exit before the gate opens.
+            </p>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Vehicle</th>
+                    <th>Slot</th>
+                    <th>Entry</th>
+                    <th>Exit</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for parking_session in parking_sessions %}
+                <tr>
+                    <td>{{ parking_session.vehicle.vehicle_number }}</td>
+                    <td>{{ parking_session.slot.slot_number }}</td>
+                    <td>{{ parking_session.entry_time }}</td>
+                    <td>{{ parking_session.exit_time or "-" }}</td>
+                    <td>
+                        {% if parking_session.parking_fee is not none %}
+                            Rs. {{ "%.2f"|format(parking_session.parking_fee) }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td>{{ parking_session.status }}</td>
+                    <td>
+                        {% if parking_session.status == "PAYMENT_PENDING" %}
+                        <a class="btn btn-success btn-sm"
+                           href="{{ url_for('rfid.exit_payment', session_id=parking_session.id) }}">
+                            Pay and Open Gate
+                        </a>
+                        {% elif parking_session.status == "ACTIVE" %}
+                            <span class="text-muted">Inside</span>
+                        {% else %}
+                            <span class="text-muted">Completed</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted">
+                        No RFID parking sessions found.
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

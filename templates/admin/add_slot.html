@@ -1,0 +1,76 @@
+{% extends "admin/layout.html" %}
+
+{% block content %}
+
+<h2>Add Parking Slot</h2>
+
+<form method="POST">
+
+<div class="mb-3">
+
+<label>Slot Number</label>
+
+<input
+type="text"
+name="slot_number"
+class="form-control"
+required>
+
+</div>
+
+<div class="mb-3">
+
+<label>Floor</label>
+
+<input
+type="number"
+name="floor"
+class="form-control"
+required>
+
+</div>
+
+<div class="mb-3">
+
+<label>Slot Type</label>
+
+<select
+name="slot_type"
+class="form-select">
+
+<option>Car</option>
+
+<option>Bike</option>
+
+</select>
+
+</div>
+
+<div class="mb-3">
+
+<label>Status</label>
+
+<select
+name="status"
+class="form-select">
+
+<option>Available</option>
+
+<option>Reserved</option>
+
+<option>Occupied</option>
+
+</select>
+
+</div>
+
+<button
+class="btn btn-success">
+
+Add Slot
+
+</button>
+
+</form>
+
+{% endblock %}

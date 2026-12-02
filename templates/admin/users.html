@@ -1,0 +1,122 @@
+{% extends "admin/layout.html" %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+
+<h2>Manage Users</h2>
+
+<form class="d-flex">
+
+<input
+class="form-control me-2"
+name="search"
+placeholder="Search..."
+value="{{ search }}">
+
+<button class="btn btn-primary">
+
+Search
+
+</button>
+
+</form>
+
+</div>
+
+<table class="table table-bordered table-hover">
+
+<thead class="table-dark">
+
+<tr>
+
+<th>ID</th>
+
+<th>Name</th>
+
+<th>Email</th>
+
+<th>Phone</th>
+
+<th>Role</th>
+
+<th>Action</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for user in users %}
+
+<tr>
+
+<td>{{ user.id }}</td>
+
+<td>{{ user.name }}</td>
+
+<td>{{ user.email }}</td>
+
+<td>{{ user.phone }}</td>
+
+<td>
+
+{% if user.role=="Admin" %}
+
+<span class="badge bg-danger">
+
+Admin
+
+</span>
+
+{% else %}
+
+<span class="badge bg-success">
+
+User
+
+</span>
+
+{% endif %}
+
+</td>
+
+<td>
+
+<a
+href="{{ url_for('admin.toggle_role', id=user.id) }}"
+class="btn btn-warning btn-sm">
+
+{% if user.role=="Admin" %}
+
+Make User
+
+{% else %}
+
+Make Admin
+
+{% endif %}
+
+</a>
+
+<a
+href="{{ url_for('admin.delete_user', id=user.id) }}"
+class="btn btn-danger btn-sm"
+onclick="return confirm('Delete this user?')">
+
+Delete
+
+</a>
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+{% endblock %}

@@ -1,0 +1,273 @@
+{% extends "base.html" %}
+
+{% block title %}Offline Payment{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-8">
+
+            <div class="card shadow mb-4">
+
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+
+                    <h3 class="mb-0">
+                        <i class="bi bi-wallet2"></i>
+                        Offline Payment
+                    </h3>
+
+                    {% if online %}
+                        <span class="badge bg-success fs-6">
+                            <i class="bi bi-wifi"></i>
+                            Online
+                        </span>
+                    {% else %}
+                        <span class="badge bg-danger fs-6">
+                            <i class="bi bi-wifi-off"></i>
+                            Offline
+                        </span>
+                    {% endif %}
+
+                </div>
+
+                <div class="card-body">
+
+                    <!-- Connectivity notice -->
+                    {% if not online %}
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            You are currently offline. Offline wallet payments
+                            still work and will be synchronized automatically
+                            once internet connectivity returns.
+                        </div>
+                    {% else %}
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-circle"></i>
+                            Internet connection detected. Payments made through
+                            the offline wallet are synchronized immediately.
+                        </div>
+                    {% endif %}
+
+                    <!-- Pending slot booking -->
+                    {% if pending_booking %}
+                        <div class="alert alert-info">
+                            <i class="bi bi-p-circle"></i>
+                            You have a pending slot booking:
+                            <b>Slot #{{ pending_booking.slot_number }}</b>,
+                            Fee <b>₹ {{ pending_booking.amount }}</b>.
+                            Complete the offline payment below to confirm the
+                            slot and generate your QR pass.
+                        </div>
+                    {% endif %}
+
+                    <!-- Wallet Balance -->
+                    <div class="row text-center mb-4">
+
+                        <div class="col-md-6">
+
+                            <div class="stat-card">
+
+                                <h2>₹ {{ "%.2f"|format(balance) }}</h2>
+
+                                <p>Wallet Balance</p>
+
+                            </div>
+
+                        </div>
+
+                        {% if amount %}
+                        <div class="col-md-6">
+
+                            <div class="stat-card">
+
+                                <h2>₹ {{ "%.2f"|format(amount|float) }}</h2>
+
+                                <p>Parking Fee</p>
+
+                            </div>
+
+                        </div>
+                        {% endif %}
+
+                    </div>
+
+                    <hr>
+
+                    <!-- Offline Pay Form -->
+                    <h5>
+                        <i class="bi bi-box-arrow-down"></i>
+                        Pay Parking Fee Offline
+                    </h5>
+
+                    <form method="POST"
+                          action="{{ url_for('offline_payment.pay') }}">
+
+                        <div class="mb-3">
+
+                            <label class="form-label">Vehicle Number</label>
+
+                            <input
+                                type="text"
+                                name="vehicle_number"
+                                class="form-control"
+                                value="{{ vehicle_number }}"
+                                placeholder="e.g. KA-01-AB-1234"
+                                required>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label">Parking Booking ID (optional)</label>
+
+                            <input
+                                type="number"
+                                name="parking_id"
+                                class="form-control"
+                                value="{{ parking_id or '' }}"
+                                placeholder="Booking/Parking ID">
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label class="form-label">Parking Fee (₹)</label>
+
+                            {% if amount %}
+                            <input
+                                type="number"
+                                step="0.01"
+                                name="amount"
+                                class="form-control"
+                                value="{{ amount }}">
+                            {% else %}
+                            <input
+                                type="number"
+                                step="0.01"
+                                name="amount"
+                                class="form-control"
+                                placeholder="e.g. 100.00">
+                            {% endif %}
+
+                        </div>
+
+                        <div class="d-grid gap-2">
+
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="bi bi-cash-coin"></i>
+                                Pay Offline
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            <!-- Pending transactions -->
+            <div class="card shadow">
+
+                <div class="card-header bg-secondary text-white">
+
+                    <h5 class="mb-0">
+                        Pending Synchronization
+                    </h5>
+
+                </div>
+
+                <div class="card-body">
+
+                    {% if pending %}
+
+                        <p>
+                            {{ pending|length }} transaction(s) recorded offline
+                            and waiting to sync to the server.
+                        </p>
+
+                        <table class="table table-sm">
+
+                            <thead>
+                                <tr>
+                                    <th>Transaction ID</th>
+                                    <th>Vehicle</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for tx in pending %}
+                                <tr>
+                                    <td class="small">{{ tx.transaction_id }}</td>
+                                    <td>{{ tx.vehicle_number }}</td>
+                                    <td>₹ {{ "%.2f"|format(tx.amount) }}</td>
+                                    <td>
+                                        <span class="badge
+                                        bg-warning text-dark">
+                                            OFFLINE_PENDING_SYNC
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+
+                        </table>
+
+                        <form method="POST"
+                              action="{{ url_for('offline_payment.sync_now') }}">
+
+                            <button type="submit" class="btn btn-primary w-100"
+                                    {% if not online %}disabled{% endif %}>
+                                <i class="bi bi-arrow-repeat"></i>
+                                Synchronize Now
+                            </button>
+
+                            {% if not online %}
+                                <small class="text-muted">
+                                    Automatic sync occurs when internet
+                                    connectivity returns.
+                                </small>
+                            {% endif %}
+
+                        </form>
+
+                    {% else %}
+
+                        <p class="text-muted mb-0">
+                            No pending transactions.
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            <div class="text-center mt-3">
+
+                <a href="{{ url_for('wallet.view_wallet') }}"
+                   class="btn btn-outline-primary">
+                    <i class="bi bi-wallet2"></i>
+                    My Wallet
+                </a>
+
+                <a href="{{ url_for('offline_payment.history') }}"
+                   class="btn btn-outline-secondary">
+                    <i class="bi bi-clock-history"></i>
+                    Payment History
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

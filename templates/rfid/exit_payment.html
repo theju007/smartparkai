@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}RFID Exit Payment{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 640px;">
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h2 class="mb-3">RFID Exit Payment</h2>
+            <p class="text-muted">
+                Pay the parking amount to release the exit gate.
+            </p>
+
+            <dl class="row">
+                <dt class="col-sm-6">Vehicle</dt>
+                <dd class="col-sm-6">{{ parking_session.vehicle.vehicle_number }}</dd>
+                <dt class="col-sm-6">Slot</dt>
+                <dd class="col-sm-6">{{ parking_session.slot.slot_number }}</dd>
+                <dt class="col-sm-6">Entry time</dt>
+                <dd class="col-sm-6">{{ parking_session.entry_time }}</dd>
+                <dt class="col-sm-6">Duration</dt>
+                <dd class="col-sm-6">{{ parking_session.duration_minutes }} minutes</dd>
+                <dt class="col-sm-6">Amount</dt>
+                <dd class="col-sm-6 fw-bold">Rs. {{ "%.2f"|format(parking_session.parking_fee or 0) }}</dd>
+                <dt class="col-sm-6">Wallet balance</dt>
+                <dd class="col-sm-6">Rs. {{ "%.2f"|format(balance) }}</dd>
+            </dl>
+
+            {% if parking_session.status == "PAYMENT_PENDING" %}
+            <form method="post">
+                <button class="btn btn-success w-100" type="submit">
+                    Pay and Open Exit Gate
+                </button>
+            </form>
+            {% elif parking_session.status == "COMPLETED" %}
+            <div class="alert alert-success mb-0">
+                Payment completed. The exit command has been sent to the gate.
+            </div>
+            {% else %}
+            <div class="alert alert-warning mb-0">
+                This parking session is not waiting for payment.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

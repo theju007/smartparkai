@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block title %}Parking Layout{% endblock %}
@@ -10,170 +11,292 @@
         🅿️ Smart Parking Layout
     </h2>
 
-    <p class="text-center text-muted mb-5">
+    <p class="text-center text-muted mb-3">
         Select an available parking slot to continue booking.
     </p>
+
+    <div class="text-center mb-3">
+        <span class="badge bg-success p-2">🟢 Available</span>
+        <span class="badge bg-danger p-2 ms-2">🔴 Occupied</span>
+        <span class="badge bg-warning text-dark p-2 ms-2">🟡 Reserved</span>
+    </div>
+
     <div class="text-center mb-4">
+        <small id="liveConnection" class="text-success">
+            ● Connecting to live parking system...
+        </small>
+        <br>
+        <small class="text-muted">
+            Automatic updates every 3 seconds
+        </small>
+    </div>
 
-<span class="badge bg-success p-2">
-🟢 Available
-</span>
+    <!-- PARKING STATISTICS -->
 
-<span class="badge bg-danger p-2 ms-2">
-🔴 Occupied
-</span>
+    <div class="row text-center mb-5">
 
-<span class="badge bg-warning text-dark p-2 ms-2">
-🟡 Reserved
-</span>
-
-</div>
-    <!-- Parking Statistics -->
-
-<div class="row text-center mb-5">
-
-    <div class="col-md-4">
-
-        <div class="card shadow border-0">
-
-            <div class="card-body">
-
-                <h5 class="text-success">🟢 Available</h5>
-
-                <h2>{{ available }}</h2>
-
+        <div class="col-md-4 mb-3">
+            <div class="card shadow border-0">
+                <div class="card-body">
+                    <h5 class="text-success">🟢 Available</h5>
+                    <h2 id="availableCount">{{ available }}</h2>
+                </div>
             </div>
+        </div>
 
+        <div class="col-md-4 mb-3">
+            <div class="card shadow border-0">
+                <div class="card-body">
+                    <h5 class="text-danger">🔴 Occupied</h5>
+                    <h2 id="occupiedCount">{{ occupied }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow border-0">
+                <div class="card-body">
+                    <h5 class="text-warning">🟡 Reserved</h5>
+                    <h2 id="reservedCount">{{ reserved }}</h2>
+                </div>
+            </div>
         </div>
 
     </div>
 
-    <div class="col-md-4">
+    <!-- ENTRY GATE -->
 
-        <div class="card shadow border-0">
-
-            <div class="card-body">
-
-                <h5 class="text-danger">🔴 Occupied</h5>
-
-                <h2>{{ occupied }}</h2>
-
-            </div>
-
-        </div>
-
-    </div>
-
-    <div class="col-md-4">
-
-        <div class="card shadow border-0">
-
-            <div class="card-body">
-
-                <h5 class="text-warning">🟡 Reserved</h5>
-
-                <h2>{{ reserved }}</h2>
-
-            </div>
-
-        </div>
-
-    </div>
-
-
-
-    <!-- Entry -->
     <div class="text-center mb-4">
         <h4 class="text-success">🚗 ENTRY GATE 🚗</h4>
     </div>
 
-    <div class="parking-grid">
+    <!-- PARKING GRID -->
 
-{% for slot in slots %}
+    <div class="parking-grid" id="parkingGrid">
 
-<div>
+        {% for slot in slots %}
 
-    {% if slot.status=="Available" %}
+        <div class="parking-slot-wrapper"
+             data-slot-id="{{ slot.id }}"
+             data-slot-number="{{ slot.slot_number }}">
 
-    <a href="{{ url_for('booking.book_slot', slot_id=slot.id) }}"
-       class="slot available text-decoration-none">
+            {% if slot.status == "Available" %}
 
-        🚗
+            <a href="{{ url_for('booking.book_slot', slot_id=slot.id) }}"
+               class="slot available text-decoration-none">
 
-        <i class="bi bi-car-front-fill slot-icon"></i>
+                <i class="bi bi-car-front-fill slot-icon"></i>
 
-        <h3>{{ slot.slot_number }}</h3>
+                <h3>{{ slot.slot_number }}</h3>
 
-        <p class="slot-status">
-            Available
-        </p>
+                <p class="slot-status">Available</p>
 
-        <span class="slot-action">
-            Click to Book
-    </span>
+                <span class="slot-action">Click to Book</span>
 
-    </a>
+            </a>
 
-    {% elif slot.status=="Occupied" %}
+            {% elif slot.status == "Occupied" %}
 
-    <div class="slot occupied">
+            <div class="slot occupied">
 
-        🚙
+                <i class="bi bi-car-front-fill slot-icon"></i>
 
-        <i class="bi bi-car-front-fill slot-icon"></i>
+                <h3>{{ slot.slot_number }}</h3>
 
-        <h3>{{ slot.slot_number }}</h3>
+                <p class="slot-status">Occupied</p>
 
-        <p class="slot-status">
-            Occupied
-        </p>
+            </div>
+
+            {% else %}
+
+            <div class="slot reserved">
+
+                <i class="bi bi-car-front-fill slot-icon"></i>
+
+                <h3>{{ slot.slot_number }}</h3>
+
+                <p class="slot-status">Reserved</p>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+        {% if loop.index == 4 or loop.index == 8 %}
+
+        <div class="road">
+            🚗 DRIVE WAY 🚗
+        </div>
+
+        {% endif %}
+
+        {% endfor %}
 
     </div>
 
-    {% else %}
-
-    <div class="slot reserved">
-
-        🚘
-
-        <i class="bi bi-car-front-fill slot-icon"></i>
-
-        <h3>{{ slot.slot_number }}</h3>
-
-        <p class="slot-status">
-            Reserved
-        </p>
-
-    </div>
-
-    {% endif %}
-
-</div>
-
-{% if loop.index==4 or loop.index==8 %}
-
-<div class="road">
-    🚗 DRIVE WAY 🚗
-</div>
-
-{% endif %}
-
-{% endfor %}
-
-</div>
-
-    <!-- Exit -->
+    <!-- EXIT GATE -->
 
     <div class="text-center mt-5">
-
-        <h4 class="text-danger">
-
-            🚧 EXIT GATE 🚧
-
-        </h4>
-
+        <h4 class="text-danger">🚧 EXIT GATE 🚧</h4>
     </div>
 
 </div>
+
+<!-- LIVE PARKING UPDATE SCRIPT -->
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const statusUrl = "{{ url_for('parking.parking_status') }}";
+
+    const connection = document.getElementById("liveConnection");
+
+    function createSlotElement(slot) {
+
+        const wrapper = document.createElement("div");
+
+        wrapper.className = "parking-slot-wrapper";
+        wrapper.dataset.slotId = slot.id;
+        wrapper.dataset.slotNumber = slot.slot_number;
+
+        const status = slot.status;
+
+        if (status === "Available") {
+
+            const link = document.createElement("a");
+
+            link.href = "/book/" + encodeURIComponent(slot.id);
+            link.className = "slot available text-decoration-none";
+
+            const icon = document.createElement("i");
+            icon.className = "bi bi-car-front-fill slot-icon";
+
+            const heading = document.createElement("h3");
+            heading.textContent = slot.slot_number;
+
+            const statusText = document.createElement("p");
+            statusText.className = "slot-status";
+            statusText.textContent = "Available";
+
+            const action = document.createElement("span");
+            action.className = "slot-action";
+            action.textContent = "Click to Book";
+
+            link.append(icon, heading, statusText, action);
+            wrapper.appendChild(link);
+
+        } else {
+
+            const card = document.createElement("div");
+
+            card.className = "slot " +
+                (status === "Occupied" ? "occupied" : "reserved");
+
+            const icon = document.createElement("i");
+            icon.className = "bi bi-car-front-fill slot-icon";
+
+            const heading = document.createElement("h3");
+            heading.textContent = slot.slot_number;
+
+            const statusText = document.createElement("p");
+            statusText.className = "slot-status";
+            statusText.textContent = status;
+
+            card.append(icon, heading, statusText);
+            wrapper.appendChild(card);
+        }
+
+        return wrapper;
+    }
+
+    async function updateParkingStatus() {
+
+        try {
+
+            const response = await fetch(statusUrl, {
+                method: "GET",
+                headers: {
+                    "Accept": "application/json"
+                },
+                cache: "no-store"
+            });
+
+            if (!response.ok) {
+                throw new Error("HTTP " + response.status);
+            }
+
+            const data = await response.json();
+
+            if (!data.success) {
+                throw new Error("Parking status unavailable");
+            }
+
+            // Update statistics
+
+            document.getElementById("availableCount").textContent =
+                data.counts.available;
+
+            document.getElementById("occupiedCount").textContent =
+                data.counts.occupied;
+
+            document.getElementById("reservedCount").textContent =
+                data.counts.reserved;
+
+            // Update parking slots
+
+            const grid = document.getElementById("parkingGrid");
+
+            data.slots.forEach(function (slot) {
+
+                const existing = grid.querySelector(
+                    '[data-slot-id="' + slot.id + '"]'
+                );
+
+                if (!existing) {
+                    return;
+                }
+
+                const currentStatus = existing.querySelector(
+                    ".slot-status"
+                )?.textContent.trim();
+
+                if (currentStatus !== slot.status) {
+
+                    const newElement = createSlotElement(slot);
+
+                    existing.replaceWith(newElement);
+                }
+
+            });
+
+            connection.textContent =
+                "● Live parking system connected";
+
+            connection.className = "text-success";
+
+        } catch (error) {
+
+            console.error("Parking update error:", error);
+
+            connection.textContent =
+                "● Live connection unavailable. Retrying...";
+
+            connection.className = "text-danger";
+        }
+    }
+
+    // Initial update
+
+    updateParkingStatus();
+
+    // Repeat every 3 seconds
+
+    setInterval(updateParkingStatus, 3000);
+
+});
+
+</script>
 
 {% endblock %}

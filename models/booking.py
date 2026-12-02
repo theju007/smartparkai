@@ -13,6 +13,11 @@ class Booking(db.Model):
         db.ForeignKey("users.id"),
         nullable=False
     )
+    # Relationship
+    user = db.relationship(
+        "User",
+        backref="bookings"
+    )
 
     slot_id = db.Column(
         db.Integer,
@@ -23,6 +28,15 @@ class Booking(db.Model):
     # Relationship
     slot = db.relationship(
         "ParkingSlot",
+        backref="bookings"
+    )
+    vehicle_id = db.Column(
+        db.Integer,
+        db.ForeignKey("vehicles.id"),
+        nullable=False
+    )
+    vehicle = db.relationship(
+        "Vehicle",
         backref="bookings"
     )
 
@@ -53,9 +67,45 @@ class Booking(db.Model):
         db.String(255)
     )
 
+    # Secure QR entry token. Only the SHA-256 hash is stored; the raw
+    # token lives inside the QR code and is never persisted.
+    qr_token_hash = db.Column(
+        db.String(64),
+        unique=True,
+        index=True,
+        nullable=True
+    )
+
+    qr_token_created_at = db.Column(
+        db.DateTime,
+        nullable=True
+    )
+
+    # Entry audit fields. A booking can only be used for entry once.
+    entry_recorded_at = db.Column(
+        db.DateTime,
+        nullable=True
+    )
+
+    entry_method = db.Column(
+        db.String(10),
+        nullable=True
+    )
+
+    # Exit audit fields. A booking can only be exited once.
+    exit_recorded_at = db.Column(
+        db.DateTime,
+        nullable=True
+    )
+
+    exit_method = db.Column(
+        db.String(10),
+        nullable=True
+    )
+
     # Parking Fee
     parking_fee = db.Column(
-        db.Float,
+        db.Numeric(10, 2),
         default=0
     )
     payment_id = db.Column(db.String(150))

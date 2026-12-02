@@ -1,0 +1,391 @@
+{% extends "base.html" %}
+
+{% block title %}QR Entry and Exit Scanner{% endblock %}
+
+{% block content %}
+
+<div class="container py-4" style="max-width: 760px;">
+
+    <div class="text-center mb-4">
+        <h2 class="fw-bold">QR Entry and Exit Scanner</h2>
+        <p class="text-muted mb-1">
+            Scan your booking QR code to enter or exit the parking facility.
+        </p>
+        <small class="text-muted">
+            You must be logged in as the booking owner.
+        </small>
+    </div>
+
+    <div class="card shadow-sm mb-3">
+        <div class="card-body">
+            <div id="reader" class="w-100"></div>
+            <div id="cameraHelp" class="alert alert-info mt-3 mb-0 d-none">
+                Camera could not start. Use the manual token box below, or
+                <a href="{{ https_scan_url }}">open the secure scanner</a>.
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-3">
+        <div class="card-body">
+            <h5 class="card-title">Manual QR Entry</h5>
+            <form id="manualForm" class="row g-2">
+                <div class="col-12">
+                    <input
+                        type="text"
+                        id="tokenInput"
+                        class="form-control"
+                        placeholder="Paste QR token"
+                        autocomplete="off"
+                    >
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-success w-100">
+                        Verify QR
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="resultBox"></div>
+    <div id="gateBox" class="mt-3"></div>
+
+    <div class="text-center mt-3">
+        <a href="{{ url_for('my_bookings.my_bookings_page') }}"
+           class="btn btn-outline-secondary btn-sm">
+            My Bookings
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+<script>
+const verifyUrl = {{ url_for('qr_entry.verify_api') | tojson }};
+const gateOpenUrl = {{ url_for('qr_entry.open_gate_api') | tojson }};
+const gateStatusBase = {{ url_for('qr_entry.gate_status_api', command_id=0) | tojson }};
+const initialToken = {{ initial_token | tojson }};
+
+const resultBox = document.getElementById("resultBox");
+const gateBox = document.getElementById("gateBox");
+const tokenInput = document.getElementById("tokenInput");
+const cameraHelp = document.getElementById("cameraHelp");
+
+let scanner = null;
+let verifying = false;
+let gateWatchId = 0;
+
+function sleep(ms) {
+    return new Promise(function (resolve) {
+        setTimeout(resolve, ms);
+    });
+}
+
+function setGateBox(html) {
+    gateBox.innerHTML = html;
+}
+
+function gateStatusUrl(commandId) {
+    return gateStatusBase.replace(/\/0$/, "/" + commandId);
+}
+
+function showGateRetry(bookingId, message) {
+    setGateBox(
+        '<div class="alert alert-warning mb-0">' +
+        '<div class="d-flex flex-wrap justify-content-between align-items-center gap-2">' +
+        '<span>' + message + '</span>' +
+        '<button type="button" class="btn btn-sm btn-warning" id="retryGateBtn">' +
+        'Retry Gate' +
+        '</button>' +
+        '</div>' +
+        '</div>'
+    );
+
+    const button = document.getElementById("retryGateBtn");
+
+    if (button) {
+        button.addEventListener("click", function () {
+            retryGate(bookingId);
+        });
+    }
+}
+
+async function retryGate(bookingId) {
+    setGateBox(
+        '<div class="alert alert-secondary mb-0">Sending gate command...</div>'
+    );
+
+    try {
+        const response = await fetch(gateOpenUrl, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            body: JSON.stringify({ booking_id: bookingId })
+        });
+
+        const data = await response.json();
+
+        if (data.success && data.gate_command_id) {
+            watchGate(
+                data.gate_command_id,
+                bookingId,
+                data.operation || "ENTRY"
+            );
+        } else {
+            showGateRetry(
+                bookingId,
+                data.message || "Could not send the gate command."
+            );
+        }
+    } catch (error) {
+        showGateRetry(
+            bookingId,
+            "Could not reach the server. Please try again."
+        );
+    }
+}
+
+async function watchGate(commandId, bookingId, operation) {
+    const myWatch = ++gateWatchId;
+    const action = operation === "EXIT" ? "exit" : "entry";
+
+    setGateBox(
+        '<div class="alert alert-info mb-0">' +
+        'Access granted. Waiting for the gate controller to open the ' +
+        action + ' gate...' +
+        '</div>'
+    );
+
+    for (let attempt = 0; attempt < 20; attempt++) {
+        await sleep(1500);
+
+        if (myWatch !== gateWatchId) {
+            return;
+        }
+
+        try {
+            const response = await fetch(gateStatusUrl(commandId), {
+                headers: { "Accept": "application/json" }
+            });
+
+            if (!response.ok) {
+                continue;
+            }
+
+            const data = await response.json();
+
+            if (myWatch !== gateWatchId) {
+                return;
+            }
+
+            if (data.status === "ACKED") {
+                setGateBox(
+                    '<div class="alert alert-success mb-0">' +
+                    '<strong>Gate opened.</strong> ' +
+                    (operation === "EXIT" ?
+                        'Please drive out.' : 'Please drive in.') +
+                    '</div>'
+                );
+                return;
+            }
+
+            if (data.status === "FAILED" || data.status === "EXPIRED") {
+                showGateRetry(
+                    bookingId,
+                    "The gate command expired before the controller received it."
+                );
+                return;
+            }
+
+            if (data.status === "SENT") {
+                setGateBox(
+                    '<div class="alert alert-info mb-0">' +
+                    'Gate controller received the command. Opening...' +
+                    '</div>'
+                );
+            }
+        } catch (error) {
+            // Keep polling until the timeout is reached.
+        }
+    }
+
+    if (myWatch !== gateWatchId) {
+        return;
+    }
+
+    showGateRetry(
+        bookingId,
+        "The gate controller did not respond. Check that the ESP32 is " +
+        "powered on and connected to WiFi, then try again."
+    );
+}
+
+function extractToken(text) {
+    const value = String(text || "").trim();
+
+    try {
+        const url = new URL(value);
+        const token = url.searchParams.get("token");
+        if (token) {
+            return token;
+        }
+    } catch (error) {
+        // Not a URL; treat the scanned text as the token.
+    }
+
+    return value;
+}
+
+function showResult(data) {
+    const granted = Boolean(data.access_granted);
+    const code = data.code || "";
+
+    let alertClass = "alert-danger";
+
+    if (granted) {
+        alertClass = "alert-success";
+    } else if (code === "ALREADY_USED" || code === "RATE_LIMITED") {
+        alertClass = "alert-warning";
+    }
+
+    const details = [];
+
+    if (data.booking_id) {
+        details.push("Booking #" + data.booking_id);
+    }
+    if (data.slot_number) {
+        details.push("Slot " + data.slot_number);
+    }
+    if (data.vehicle_number) {
+        details.push(data.vehicle_number);
+    }
+    if (data.entry_method) {
+        details.push("Method: " + data.entry_method);
+    }
+    if (data.exit_method) {
+        details.push("Exit: " + data.exit_method);
+    }
+    if (data.duration_minutes) {
+        details.push("Duration: " + data.duration_minutes + " min");
+    }
+    if (data.parking_fee !== undefined && data.parking_fee !== null) {
+        details.push("Fee: Rs. " + Number(data.parking_fee).toFixed(2));
+    }
+
+    resultBox.innerHTML =
+        '<div class="alert ' + alertClass + '">' +
+        '<h5 class="alert-heading mb-1">' +
+        (data.message || "Access Denied") +
+        '</h5>' +
+        (details.length ? '<div class="small">' +
+            details.join(" | ") + '</div>' : "") +
+        '</div>';
+}
+
+async function verifyToken(token) {
+    const cleanToken = extractToken(token);
+
+    if (!cleanToken || verifying) {
+        return;
+    }
+
+    verifying = true;
+    gateWatchId += 1;
+    setGateBox("");
+    resultBox.innerHTML =
+        '<div class="alert alert-secondary">Verifying QR...</div>';
+
+    try {
+        const response = await fetch(verifyUrl, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            body: JSON.stringify({ token: cleanToken })
+        });
+
+        const data = await response.json();
+
+        showResult(data);
+
+        if (data.access_granted && data.gate_command_id) {
+            watchGate(
+                data.gate_command_id,
+                data.booking_id,
+                data.operation || "ENTRY"
+            );
+        }
+
+        if (data.access_granted && scanner) {
+            try {
+                await scanner.stop();
+            } catch (error) {
+                // Scanner may already be stopped.
+            }
+        }
+    } catch (error) {
+        resultBox.innerHTML =
+            '<div class="alert alert-danger">' +
+            'Unable to verify the QR code. Please try again.' +
+            '</div>';
+    } finally {
+        verifying = false;
+    }
+}
+
+document.getElementById("manualForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+    verifyToken(tokenInput.value);
+});
+
+async function startScanner() {
+    if (typeof Html5Qrcode === "undefined") {
+        cameraHelp.classList.remove("d-none");
+        return;
+    }
+
+    const localHost = ["localhost", "127.0.0.1", "::1", "[::1]"].includes(
+        window.location.hostname
+    );
+
+    if (!window.isSecureContext && !localHost) {
+        cameraHelp.classList.remove("d-none");
+        return;
+    }
+
+    scanner = new Html5Qrcode("reader");
+
+    try {
+        await scanner.start(
+            { facingMode: "environment" },
+            { fps: 10, qrbox: 250 },
+            function (decodedText) {
+                verifyToken(decodedText);
+            },
+            function () {
+                // Ignore per-frame decode errors.
+            }
+        );
+    } catch (error) {
+        cameraHelp.classList.remove("d-none");
+    }
+}
+
+if (initialToken) {
+    tokenInput.value = initialToken;
+    verifyToken(initialToken);
+}
+
+startScanner();
+</script>
+
+{% endblock %}

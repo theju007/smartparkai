@@ -1,0 +1,85 @@
+{% extends "admin/layout.html" %}
+
+{% block content %}
+
+<h2>Edit Parking Slot</h2>
+
+<form method="POST">
+
+<div class="mb-3">
+<label>Slot Number</label>
+<input
+type="text"
+name="slot_number"
+class="form-control"
+value="{{ slot.slot_number }}"
+required>
+</div>
+
+<div class="mb-3">
+<label>Floor</label>
+<input
+type="number"
+name="floor"
+class="form-control"
+value="{{ slot.floor }}"
+required>
+</div>
+
+<div class="mb-3">
+<label>Slot Type</label>
+
+<select
+name="slot_type"
+class="form-select">
+
+<option value="Car"
+{% if slot.slot_type=="Car" %}selected{% endif %}>
+Car
+</option>
+
+<option value="Bike"
+{% if slot.slot_type=="Bike" %}selected{% endif %}>
+Bike
+</option>
+
+</select>
+
+</div>
+
+<div class="mb-3">
+
+<label>Status</label>
+
+<select
+name="status"
+class="form-select">
+
+<option value="Available"
+{% if slot.status=="Available" %}selected{% endif %}>
+Available
+</option>
+
+<option value="Reserved"
+{% if slot.status=="Reserved" %}selected{% endif %}>
+Reserved
+</option>
+
+<option value="Occupied"
+{% if slot.status=="Occupied" %}selected{% endif %}>
+Occupied
+</option>
+
+</select>
+
+</div>
+
+<button class="btn btn-success">
+
+Update Slot
+
+</button>
+
+</form>
+
+{% endblock %}

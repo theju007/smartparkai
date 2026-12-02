@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Offline Payment Receipt{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-7">
+
+            <div class="card shadow" id="receipt-card">
+
+                <div class="card-body">
+
+                    <h2 class="text-center mb-4">
+
+                        <i class="bi bi-receipt"></i>
+
+                        Offline Payment Receipt
+
+                    </h2>
+
+                    <div class="text-center mb-3">
+
+                        {% if receipt.status == "PAYMENT_SUCCESS"
+                              or receipt.status == "SYNCED" %}
+
+                            <span class="badge bg-success fs-6">
+                                {{ receipt.status }}
+                            </span>
+
+                        {% elif receipt.status == "OFFLINE_PENDING_SYNC" %}
+
+                            <span class="badge bg-warning text-dark fs-6">
+                                {{ receipt.status }}
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-danger fs-6">
+                                {{ receipt.status }}
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                    <table class="table table-bordered">
+
+                        <tr>
+                            <th>Transaction ID</th>
+                            <td>{{ receipt.transaction_id }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>User ID</th>
+                            <td>{{ receipt.user_id }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Vehicle Number</th>
+                            <td>{{ receipt.vehicle_number }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Parking ID</th>
+                            <td>{{ receipt.parking_id or "—" }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Amount Paid</th>
+                            <td>{{ receipt.amount }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Transaction Time</th>
+                            <td>{{ receipt.transaction_time.strftime("%Y-%m-%d %I:%M %p") }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Payment Method</th>
+                            <td>{{ receipt.payment_method }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Wallet Balance After</th>
+                            <td>₹ {{ "%.2f"|format(receipt.balance_after or 0) }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Sync Time</th>
+                            <td>
+                                {% if receipt.sync_time %}
+                                    {{ receipt.sync_time.strftime("%Y-%m-%d %I:%M %p") }}
+                                {% else %}
+                                    Not synced yet
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                    </table>
+
+                    <div class="text-center">
+
+                        <button onclick="window.print()"
+                                class="btn btn-success">
+                            <i class="bi bi-printer"></i>
+                            Print Receipt
+                        </button>
+
+                        <a href="{{ url_for('offline_payment.index') }}"
+                           class="btn btn-secondary">
+                            Back to Offline Payment
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

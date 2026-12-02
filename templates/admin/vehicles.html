@@ -1,0 +1,111 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Vehicles{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+
+    <h2>Manage Vehicles</h2>
+
+    <form class="d-flex">
+
+        <input
+            class="form-control me-2"
+            name="search"
+            placeholder="Search vehicle, owner, RFID..."
+            value="{{ search }}">
+
+        <button class="btn btn-primary">Search</button>
+
+    </form>
+
+</div>
+
+{% if vehicles %}
+
+<table class="table table-bordered table-hover align-middle">
+
+    <thead class="table-dark">
+
+        <tr>
+            <th>ID</th>
+            <th>Vehicle</th>
+            <th>Type</th>
+            <th>Brand / Model</th>
+            <th>Color</th>
+            <th>RFID UID</th>
+            <th>RFID Status</th>
+            <th>Owner</th>
+            <th>Action</th>
+        </tr>
+
+    </thead>
+
+    <tbody>
+
+    {% for vehicle in vehicles %}
+
+        <tr>
+
+            <td>{{ vehicle.id }}</td>
+
+            <td class="fw-semibold">{{ vehicle.vehicle_number }}</td>
+
+            <td>{{ vehicle.vehicle_type }}</td>
+
+            <td>{{ vehicle.brand }} {{ vehicle.model }}</td>
+
+            <td>{{ vehicle.color }}</td>
+
+            <td>
+                {% if vehicle.rfid_uid %}
+                    <code>{{ vehicle.rfid_uid }}</code>
+                {% else %}
+                    <span class="text-muted">Not linked</span>
+                {% endif %}
+            </td>
+
+            <td>
+                {% if (vehicle.rfid_status or "ACTIVE") == "ACTIVE" %}
+                    <span class="badge bg-success">ACTIVE</span>
+                {% else %}
+                    <span class="badge bg-danger">BLOCKED</span>
+                {% endif %}
+            </td>
+
+            <td>
+                <div>{{ vehicle.owner.name }}</div>
+                <small class="text-muted">{{ vehicle.owner.email }}</small>
+            </td>
+
+            <td>
+                <a href="{{ url_for('admin.edit_vehicle', id=vehicle.id) }}"
+                   class="btn btn-warning btn-sm">
+                    Edit
+                </a>
+
+                <a href="{{ url_for('admin.delete_vehicle', id=vehicle.id) }}"
+                   class="btn btn-danger btn-sm"
+                   onclick="return confirm('Delete this vehicle?')">
+                    Delete
+                </a>
+            </td>
+
+        </tr>
+
+    {% endfor %}
+
+    </tbody>
+
+</table>
+
+{% else %}
+
+<div class="alert alert-info">
+    No vehicles found{% if search %} for "{{ search }}"{% endif %}.
+</div>
+
+{% endif %}
+
+{% endblock %}

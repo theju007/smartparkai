@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+
+    <title>Checkout</title>
+
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+</head>
+
+<body class="bg-light">
+
+<div class="container mt-5">
+
+    <div class="card shadow">
+
+        <div class="card-body">
+
+            <h2 class="text-center">
+                Payment Checkout
+            </h2>
+
+            <hr>
+
+            <table class="table">
+
+                <tr>
+                    <th>Parking Slot</th>
+                    <td>{{ booking.slot_number }}</td>
+                </tr>
+
+                <tr>
+                    <th>Amount</th>
+                    <td>₹ {{ booking.amount }}</td>
+                </tr>
+
+            </table>
+
+            <div class="text-center">
+
+                {% if order %}
+
+                    <button
+                        id="pay-btn"
+                        class="btn btn-success btn-lg"
+                    >
+                        Pay Now (Razorpay)
+                    </button>
+
+                {% else %}
+
+                    <div class="alert alert-warning">
+
+                        <i class="bi bi-wifi-off"></i>
+
+                        Online payment is unavailable right now
+                        {% if order_error %}({{ order_error }}){% endif %}.
+                        Please use
+                        <strong>Offline Payment</strong>
+                        below instead.
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+            <hr>
+
+            <!-- ============ OFFLINE PAYMENT MODULE ============ -->
+
+            <div class="card border-success mb-3">
+
+                <div class="card-header bg-success text-white">
+
+                    <i class="bi bi-wallet2"></i>
+                    Offline Payment (Prepaid Wallet)
+
+                </div>
+
+                <div class="card-body">
+
+                    <p class="mb-2">
+
+                        No internet? Pay with your SmartPark AI offline
+                        prepaid wallet. Payment is stored locally and
+                        synchronized automatically once connectivity returns.
+
+                    </p>
+
+                    <table class="table table-sm">
+
+                        <tr>
+                            <th>Parking Fee</th>
+                            <td>₹ {{ booking.amount }}</td>
+                        </tr>
+
+                    </table>
+
+                    <a
+                        href="{{ url_for('offline_payment.index',
+                        amount=booking.amount) }}"
+                        class="btn btn-outline-success">
+                        <i class="bi bi-cash-coin"></i>
+                        Pay Offline
+                    </a>
+
+                </div>
+
+            </div>
+
+            <!-- ============ END OFFLINE PAYMENT MODULE ============ -->
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+{% if order %}
+
+var options = {
+
+    key: "{{ razorpay_key }}",
+
+    amount: "{{ order.amount }}",
+
+    currency: "INR",
+
+    name: "SmartPark AI",
+
+    description: "Parking Payment",
+
+    order_id: "{{ order.id }}",
+
+    handler: function (response) {
+
+        window.location.href =
+            "/payment/verify?" +
+            "payment_id=" + response.razorpay_payment_id +
+            "&order_id=" + response.razorpay_order_id +
+            "&signature=" + response.razorpay_signature;
+
+    },
+
+    theme: {
+
+        color: "#198754"
+
+    }
+
+};
+
+var rzp = new Razorpay(options);
+
+document.getElementById("pay-btn").onclick = function(e){
+
+    rzp.open();
+
+    e.preventDefault();
+
+};
+
+{% endif %}
+
+</script>
+
+</body>
+</html>

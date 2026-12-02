@@ -1,21 +1,18 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash
-from flask_login import login_required, current_user
-from datetime import datetime
+from flask import (
+    Blueprint,
+    render_template,
+    request,
+    redirect,
+    url_for,
+    session,
+    flash
+)
 
-from extensions import db
-from models.booking import Booking
+from flask_login import login_required, current_user
+
 from models.parking_slot import ParkingSlot
 from models.vehicle import Vehicle
-import qrcode
-import os
-import razorpay
-from config import Config
-client = razorpay.Client(
-    auth=(
-        Config.RAZORPAY_KEY_ID,
-        Config.RAZORPAY_KEY_SECRET
-    )
-)
+from datetime import datetime
 
 booking = Blueprint("booking", __name__)
 
@@ -26,81 +23,60 @@ def book_slot(slot_id):
 
     slot = ParkingSlot.query.get_or_404(slot_id)
 
+    # Prevent booking unavailable slots
+    if slot.status != "Available":
+        flash("This parking slot is no longer available.", "danger")
+        return redirect(url_for("parking.parking_layout"))
+
     vehicles = Vehicle.query.filter_by(
         user_id=current_user.id
     ).all()
 
     if request.method == "POST":
 
-        vehicle_id = request.form["vehicle_id"]
-
-        entry_date = request.form["entry_date"]
-
-        entry_time = request.form["entry_time"]
-
-        exit_time = request.form["exit_time"]
-
-        booking = Booking(
-
-            user_id=current_user.id,
-
-            slot_id=slot.id,
-
-            booking_date=datetime.strptime(
-                entry_date,
-                "%Y-%m-%d"
-            ).date(),
-
-            entry_time=datetime.strptime(
-                entry_date + " " + entry_time,
-                "%Y-%m-%d %H:%M"
-            ),
-
-            exit_time=datetime.strptime(
-                entry_date + " " + exit_time,
-                "%Y-%m-%d %H:%M"
-            ),
-
-            status="Booked"
-
+        entry_datetime = datetime.strptime(
+            request.form["entry_date"] + " " + request.form["entry_time"],
+            "%Y-%m-%d %H:%M"
         )
 
-        db.session.add(booking)
-
-        # Update parking slot status
-        slot.status = "Reserved"
-
-        db.session.commit()
-        # Generate QR Code
-
-        qr_data = f"""
-        Booking ID : {booking.id}
-        User ID : {booking.user_id}
-        Slot : {slot.slot_number}
-        Status : {booking.status}
-        """
-
-        img = qrcode.make(qr_data)
-
-        filename = f"booking_{booking.id}.png"
-
-        filepath = os.path.join(
-            "static",
-            "qr_codes",
-            filename
+        exit_datetime = datetime.strptime(
+            request.form["entry_date"] + " " + request.form["exit_time"],
+            "%Y-%m-%d %H:%M"
         )
 
-        img.save(filepath)
-        booking.qr_filename = filename
+    # Prevent invalid booking
+        if exit_datetime <= entry_datetime:
+            flash("Exit time must be after entry time.", "danger")
+            return redirect(request.url)
 
-        db.session.commit()
+    # Calculate duration in hours
+        hours = (exit_datetime - entry_datetime).total_seconds() / 3600
 
-        flash(
-            "Booking created successfully!",
-            "success"
+    # Parking charge
+        rate_per_hour = 100
+        amount = max(100, round(hours * rate_per_hour))
+
+        session["booking"] = {
+
+            "slot_id": slot.id,
+
+            "slot_number": slot.slot_number,
+
+            "vehicle_id": int(request.form["vehicle_id"]),
+
+            "entry_date": request.form["entry_date"],
+
+            "entry_time": request.form["entry_time"],
+
+            "exit_time": request.form["exit_time"],
+
+            "amount": amount
+
+        }
+
+        return redirect(
+            url_for("payment.checkout")
         )
-
-        return redirect(url_for("auth.dashboard"))
 
     return render_template(
         "user/booking.html",
